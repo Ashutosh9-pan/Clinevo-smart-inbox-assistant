@@ -1,463 +1,589 @@
-﻿Clinevo Smart Inbox Assistant
+﻿# ✨ Clinevo Smart Inbox Assistant
 
-Healthcare shared-mailbox review prototype for synthetic pharmacovigilance, product-quality, and medical-information documents.
+### AI-Powered Healthcare Email & PDF Review Platform
 
-1. Overview
+An intelligent healthcare shared-inbox assistant designed to automate email intake, PDF processing, OCR-based extraction, document classification, structured information extraction, summarization, and reviewer validation.
 
-The prototype accepts healthcare email/PDF inputs, extracts text page-by-page, falls back to OCR for scanned documents, and classifies content into:
+The platform helps healthcare teams identify and review:
 
-Safety Report (ICSR)
+* 🛡️ **Safety Reports — ICSR**
+* 📦 **Product Quality Complaints — PQC**
+* 💬 **Medical Information Requests — MI**
+* 📄 **Not Relevant Documents**
 
-Quality Complaint (PQC)
+The solution combines an Angular frontend, Spring Boot backend, and Python-based AI processing service to provide a modular, scalable, and reviewer-in-the-loop document review workflow.
 
-Info Request (MI)
+---
 
-Not Relevant
+## 🚀 Project Highlights
 
-The system supports multi-label classification, confidence scoring, structured field extraction, field-level source/page traceability, field-level confidence, document summaries, reviewer accept/override actions, timestamped audit logging, image review flags, table extraction, queue-based processing, batch processing, and optional literature screening.
+| Capability                | Description                                                  |
+| ------------------------- | ------------------------------------------------------------ |
+| 📧 Email Ingestion        | Reads unread messages from an IMAP-compatible mailbox        |
+| 📄 PDF Processing         | Processes digital and multi-page PDF documents               |
+| 🔍 OCR Support            | Extracts text from scanned documents                         |
+| 🌐 Non-English Support    | Includes Hindi and non-English document examples             |
+| 🤖 AI Classification      | Classifies documents into four review categories             |
+| 🧠 Information Extraction | Extracts structured safety, quality, and medical information |
+| 📝 Summarization          | Generates document summaries and classification reasoning    |
+| 👨‍⚕️ Reviewer Workflow   | Supports acceptance and classification override              |
+| 🧾 Audit Logging          | Records reviewer actions with timestamps                     |
+| 📦 Batch Processing       | Processes multiple PDFs in one operation                     |
+| 📚 Literature Screening   | Identifies potential safety cases in published articles      |
+| 🔒 Synthetic Data         | Uses synthetic data for safe testing and demonstration       |
 
-All test data included with this prototype is synthetic.
+---
 
-2. Architecture
+## 🖥️ Application Preview
 
-                â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-                â”‚       Test Gmail Mailbox    â”‚
-                â”‚     IMAP / Incoming Email   â”‚
-                â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-                               â”‚
-                               â–¼
-                â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-                â”‚       Spring Boot API       â”‚
-                â”‚          Port 8080          â”‚
-                â”‚                             â”‚
-                â”‚  Mailbox Reader             â”‚
-                â”‚  PDF Upload                 â”‚
-                â”‚  Batch Processing           â”‚
-                â”‚  Queue / Worker             â”‚
-                â”‚  Review / Audit API         â”‚
-                â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-                               â”‚
-                â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”´â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-                â”‚                             â”‚
-                â–¼                             â–¼
-   â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”     â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-   â”‚ PDF Processing Pipeline â”‚     â”‚ H2 File Database     â”‚
-   â”‚                         â”‚     â”‚ Inbox + Audit Logs   â”‚
-   â”‚ PDFBox                  â”‚     â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-   â”‚ Page-aware extraction   â”‚
-   â”‚ Tesseract OCR           â”‚
-   â”‚ Tables / images         â”‚
-   â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-                â”‚
-                â–¼
-   â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-   â”‚ Python Flask AI Service â”‚
-   â”‚        Port 5000        â”‚
-   â”‚                         â”‚
-   â”‚ Classification          â”‚
-   â”‚ Multi-label routing     â”‚
-   â”‚ Summary generation      â”‚
-   â”‚ Structured extraction   â”‚
-   â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-                â”‚
-                â–¼
-   â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-   â”‚ Angular Review Dashboardâ”‚
-   â”‚        Port 4200        â”‚
-   â”‚                         â”‚
-   â”‚ Queue / Search / Filter â”‚
-   â”‚ Facts / Traceability    â”‚
-   â”‚ Field confidence        â”‚
-   â”‚ Reviewer decisions      â”‚
-   â”‚ Batch / Literature UI   â”‚
-   â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+![Clinevo Smart Inbox Assistant Dashboard](docs/screenshots/dashboard.png)
 
-3. Architecture Diagram & Screenshots
+The dashboard provides a centralized workspace for reviewing inbox items, monitoring processing status, inspecting AI-generated results, and managing document review activities.
 
-The complete system architecture is documented in:
+---
 
-`docs/architecture-diagram.png`
+## 🏗️ System Architecture
 
-The architecture diagram covers the core email/IMAP intake, PDF extraction/OCR, AI classification and structured extraction, Spring Boot orchestration, H2 development database, Angular reviewer dashboard, queue/batch processing, reviewer workflow, and audit logging.
+![Clinevo Smart Inbox Assistant Architecture](docs/architecture-diagram.png)
 
-The optional Literature Screening bonus is implemented in the application and demonstrated separately in:
+### Architecture Components
 
-- `docs/screenshots/literature-screening-overview.png`
-- `docs/screenshots/literature-screening-cases.png`
+#### 1. Email Ingestion
 
-Visual evidence is available under `docs/screenshots/`.
+The email-ingestion layer:
 
-Additional reviewer and validation evidence is available in:
+* Connects to Gmail or another IMAP-compatible mailbox
+* Fetches unread messages
+* Downloads PDF attachments
+* Sends documents to the processing workflow
+* Tracks processed messages
 
-- `docs/screenshots/dashboard.png`
-- `docs/screenshots/safety-review-top.png`
-- `docs/screenshots/safety-review-details.png`
-- `docs/screenshots/reviewer-audit.png`
-- `docs/screenshots/batch-processing-input.png`
-- `docs/screenshots/batch-processing-result.png`
+#### 2. AI Processing Service
 
-4. Project Structure
+The Python-based AI service is responsible for:
 
-clinevo-smart-inbox/
-â”œâ”€â”€ backend/
-â”œâ”€â”€ frontend/
-â”œâ”€â”€ ai-service/
-â”œâ”€â”€ test-data/
-â”‚   â”œâ”€â”€ articles/
-â”‚   â”œâ”€â”€ non_english/
-â”‚   â”œâ”€â”€ normal/
-â”‚   â”œâ”€â”€ scanned/
-â”‚   â”œâ”€â”€ sample_emails.json
-â”‚   â”œâ”€â”€ dataset_manifest.json
-â”‚   â””â”€â”€ sample_outputs/
-â”œâ”€â”€ docs/
-â”‚   â”œâ”€â”€ architecture-diagram.png
-â”‚   â”œâ”€â”€ Clinevo_Smart_Inbox_Writeup.docx
-â”‚   â””â”€â”€ Clinevo_Smart_Inbox_Writeup.pdf
-â”œâ”€â”€ VALIDATION_MATRIX.md
-â””â”€â”€ README.md
+* PDF text extraction
+* OCR processing for scanned documents
+* Text cleaning and normalization
+* Table and image handling
+* Document classification
+* Structured information extraction
+* Summary generation
+* Classification reasoning
+* Source and page reference generation
 
-5. Prerequisites
+#### 3. Spring Boot Backend
 
-Install:
+The backend provides:
 
-Java 21
+* REST APIs
+* Email and document management
+* AI service integration
+* Processing queue management
+* Batch-processing coordination
+* Reviewer workflow
+* Classification acceptance and override
+* Audit logging
+* Database persistence
+* Literature-screening APIs
 
-Maven 3.9+
+#### 4. Database Layer
 
-Node.js / npm
+The prototype uses an **H2 file-based database** for lightweight and reproducible local evaluation.
 
-Python 3.11+
+The persistence layer is separated from the main business logic so that it can be migrated to an enterprise database such as Oracle for production deployment.
 
-Tesseract OCR with English and Hindi language data
+#### 5. Angular Frontend
 
-Current local implementation uses:
+The frontend provides interfaces for:
 
-Spring Boot backend
+* Inbox dashboard
+* Review queue
+* Single PDF upload
+* Batch PDF upload
+* AI classification results
+* Structured extracted information
+* Reviewer actions
+* Audit history
+* Literature screening
+* Processing statistics
 
-Angular frontend
+---
 
-Python Flask AI service
+## 🔄 End-to-End Workflow
 
-H2 file database
+```text
+Email or PDF Upload
+        ↓
+Email Intake and Attachment Processing
+        ↓
+PDF Text Extraction / OCR
+        ↓
+AI Classification
+        ↓
+Structured Information Extraction
+        ↓
+Summary and Confidence Reasoning
+        ↓
+Spring Boot Backend
+        ↓
+Reviewer Validation
+        ↓
+Audit Logging and Final Status
+```
 
-Apache PDFBox
+---
 
-Tesseract OCR (hin+eng)
+## 🏷️ Document Classification Categories
 
-An in-process FIFO queue for PDF/AI processing
+| Category            | Description                                                                |
+| ------------------- | -------------------------------------------------------------------------- |
+| `SAFETY_REPORT`     | Potential individual case safety report or adverse-event information       |
+| `QUALITY_COMPLAINT` | Product quality issue, defect, packaging problem, or manufacturing concern |
+| `INFO_REQUEST`      | Medical or product-related information request                             |
+| `NOT_RELEVANT`      | Document outside the intended healthcare review scope                      |
 
-6. Run the AI Service
+Each classification result can include:
 
-Open Terminal 1:
+* Predicted category
+* Confidence score
+* Classification reasoning
+* Document summary
+* Extracted structured information
+* Source and page references
+* Reviewer status
 
-cd E:\project\clinevo-smart-inbox\ai-service
+---
+
+## 📄 PDF, OCR, and Document Processing
+
+The prototype supports the following document scenarios:
+
+* Digitally generated PDFs
+* Scanned PDFs
+* Multi-page PDFs
+* Multi-column article layouts
+* Hindi and non-English documents
+* OCR-based text extraction
+* Tables and structured content
+* Documents containing meaningful images
+* Synthetic published articles
+* Safety reports
+* Product quality complaints
+* Medical information requests
+* Irrelevant business documents
+
+Documents containing meaningful images can be flagged for additional human review.
+
+---
+
+## 🧠 Structured Information Extraction
+
+Depending on the document category, the system can extract relevant information such as:
+
+### Safety Report Information
+
+* Suspected product
+* Dosage information
+* Patient-related details from synthetic data
+* Adverse events or reactions
+* Seriousness indicators
+* Reporter information
+* Relevant dates
+* Source document and page references
+
+### Product Quality Complaint Information
+
+* Product name
+* Batch or lot information, where available
+* Quality issue description
+* Packaging or manufacturing concerns
+* Product defect information
+* Source document references
+
+### Medical Information Request Information
+
+* Requested medical or product information
+* Request category
+* Relevant product details
+* Requester information, where available
+* Source document references
+
+---
+
+## 👨‍⚕️ Reviewer-in-the-Loop Workflow
+
+The application is designed to assist human reviewers and does not replace qualified human judgment.
+
+Reviewers can:
+
+1. Open a processed inbox item
+2. Inspect the original document
+3. Review the predicted category
+4. Examine confidence and reasoning
+5. Inspect extracted structured fields
+6. Review document summaries
+7. Accept the suggested classification
+8. Override the classification
+9. Add reviewer comments
+10. Review timestamped audit history
+
+---
+
+## 📦 Batch Processing
+
+The batch-processing workflow supports multiple PDF documents in one operation.
+
+The batch result provides:
+
+* Total document count
+* Successful document count
+* Failed document count
+* Total processing time
+* Average processing time
+* Individual document results
+* Classification and confidence for each document
+
+### Batch Processing Input
+
+![Batch Processing Input](docs/screenshots/batch-processing-input.png)
+
+### Batch Processing Result
+
+![Batch Processing Result](docs/screenshots/batch-processing-result.png)
+
+---
+
+## 🛡️ Safety Report Review
+
+The safety-review interface displays AI-generated information for reviewer inspection.
+
+The review screen may include:
+
+* Suspected product
+* Dosage information
+* Patient-related details from synthetic data
+* Adverse events or reactions
+* Seriousness indicators
+* Reporter information
+* Classification confidence
+* AI reasoning
+* Extracted structured fields
+* Source document and page references
+
+### Safety Review Overview
+
+![Safety Review Overview](docs/screenshots/safety-review-top.png)
+
+### Safety Review Details
+
+![Safety Review Details](docs/screenshots/safety-review-details.png)
+
+---
+
+## 🧾 Reviewer Audit and Traceability
+
+Reviewer actions are recorded through timestamped audit logs.
+
+The audit workflow supports:
+
+* Review history
+* Classification changes
+* Reviewer actions
+* Status transitions
+* Reviewer comments
+* Document history
+* Source traceability
+* Review accountability
+
+![Reviewer Audit](docs/screenshots/reviewer-audit.png)
+
+---
+
+## 📚 Literature Screening
+
+The prototype includes an optional literature-screening workflow for identifying potential individual safety cases from published articles.
+
+The workflow supports:
+
+* Screening synthetic published articles
+* Identifying potential individual cases
+* Detecting multiple cases in one article
+* Generating case-level summaries
+* Displaying relevance reasons
+* Separating identified cases for reviewer inspection
+
+### Literature Screening Overview
+
+![Literature Screening Overview](docs/screenshots/literature-screening-overview.png)
+
+### Literature Screening Cases
+
+![Literature Screening Cases](docs/screenshots/literature-screening-cases.png)
+
+---
+
+## 🛠️ Technology Stack
+
+| Layer                    | Technology                     |
+| ------------------------ | ------------------------------ |
+| Frontend                 | Angular, TypeScript, HTML, CSS |
+| Backend                  | Java, Spring Boot, REST APIs   |
+| AI Service               | Python, Flask                  |
+| PDF Processing           | PyMuPDF                        |
+| OCR                      | Tesseract OCR                  |
+| Database                 | H2 File-Based Database         |
+| Email Integration        | IMAP                           |
+| Backend Build Tool       | Maven                          |
+| Frontend Package Manager | npm                            |
+| Version Control          | Git and GitHub                 |
+
+---
+
+## 📁 Project Structure
+
+```text
+clinevo-smart-inbox-assistant/
+│
+├── ai-service/
+│   └── app.py
+│
+├── backend/
+│   ├── src/
+│   │   ├── main/
+│   │   └── test/
+│   ├── pom.xml
+│   ├── mvnw
+│   └── mvnw.cmd
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   ├── package-lock.json
+│   └── angular.json
+│
+├── docs/
+│   ├── architecture-diagram.png
+│   ├── Clinevo_Smart_Inbox_Writeup.pdf
+│   ├── Clinevo_Smart_Inbox_Writeup.docx
+│   └── screenshots/
+│       ├── dashboard.png
+│       ├── batch-processing-input.png
+│       ├── batch-processing-result.png
+│       ├── safety-review-top.png
+│       ├── safety-review-details.png
+│       ├── reviewer-audit.png
+│       ├── literature-screening-overview.png
+│       └── literature-screening-cases.png
+│
+├── test-data/
+│   ├── articles/
+│   ├── normal/
+│   ├── non_english/
+│   ├── scanned/
+│   └── sample_outputs/
+│
+├── README.md
+├── VALIDATION_MATRIX.md
+└── .gitignore
+```
+
+---
+
+## ⚙️ Local Setup
+
+### Prerequisites
+
+Install the following software:
+
+* Python 3.10 or later
+* Java 17 or later
+* Maven 3.9 or later
+* Node.js and npm
+* Angular CLI
+* Tesseract OCR
+
+---
+
+### 1. Start the AI Service
+
+Open a terminal:
+
+```bash
+cd ai-service
+pip install -r requirements.txt
 python app.py
+```
 
-Expected service:
+The AI service runs on:
 
+```text
 http://localhost:5000
+```
 
-Health endpoint:
+---
 
-http://localhost:5000/health
+### 2. Start the Backend
 
-7. Run the Backend
+Open a second terminal:
 
-Open Terminal 2:
-
-cd E:\project\clinevo-smart-inbox\backend
+```bash
+cd backend
 mvn spring-boot:run
+```
 
-Expected service:
+The backend runs on:
 
+```text
 http://localhost:8080
+```
 
-The backend exposes PDF upload, mailbox polling, inbox, reviewer, audit, queue, and batch-processing endpoints.
+---
 
-Queue health endpoint:
+### 3. Start the Frontend
 
-http://localhost:8080/api/processing/queue
+Open a third terminal:
 
-A healthy queue should report status=UP, zero failed jobs, and an idle worker when processing is complete.
-
-8. Run the Frontend
-
-Open Terminal 3:
-
-cd E:\project\clinevo-smart-inbox\frontend
+```bash
+cd frontend
+npm install
 npm start
+```
 
-Open:
+The frontend runs on:
 
+```text
 http://localhost:4200
+```
 
-9. Test Mailbox Configuration
+Open the application in your browser:
 
-A dedicated Gmail test account can be configured locally in:
+```text
+http://localhost:4200
+```
 
-backend/src/main/resources/application.properties
+---
 
-Example:
+## 📧 IMAP Mailbox Configuration
 
-mail.imap.host=imap.gmail.com
-mail.imap.port=993
+For mailbox testing, configure the IMAP settings locally in the backend configuration.
+
+Use placeholders for credentials:
+
+```properties
 mail.imap.username=YOUR_TEST_GMAIL
 mail.imap.password=YOUR_GMAIL_APP_PASSWORD
-mail.imap.folder=INBOX
-mail.imap.poll-interval=30000
+```
 
-Use only synthetic test messages/documents. Keep the mailbox password or app password local; do not commit it to source control.
+Do not commit real email credentials, passwords, API keys, or confidential information to GitHub.
 
-The mailbox reader polls unread messages, reads sender/subject/date/body, recursively collects PDF attachments, sends PDF processing through the same queue/pipeline, stores the resulting inbox record, and marks successfully handled messages as processed.
+For Gmail testing, an App Password may be required when two-factor authentication is enabled.
 
-10. PDF Processing
+---
 
-For every PDF:
+## 🗄️ Database Decision: H2 Instead of Oracle
 
-PDFBox attempts normal text extraction page-by-page.
+The local prototype currently uses **H2 file-based storage** to keep the setup lightweight, self-contained, and reproducible.
 
-A page marker is stored for traceability.
+Oracle was not used in this prototype because the assignment is evaluated as a locally runnable prototype and does not require an Oracle server installation. H2 allows the application to be evaluated without additional database infrastructure.
 
-Image-only/scanned pages are rendered and sent through Tesseract OCR.
+The persistence boundary is kept separate from the main application logic, allowing the prototype to be migrated to an enterprise database such as Oracle for production deployment.
 
-OCR pages are labelled as PDF Page X (OCR).
+Production credentials and secrets should always be managed outside source control.
 
-Tables are extracted into structured rows where detected.
+---
 
-Meaningful embedded images are detected and can trigger a human-review flag.
+## 🧪 Validation
 
-AI classification, summary, and structured fact extraction are executed.
+The prototype was tested using synthetic documents covering:
 
-Field-level confidence values are produced for extracted fields.
+* Safety report classification
+* Product quality complaint classification
+* Medical information request classification
+* Not-relevant document classification
+* Digital PDF processing
+* Scanned PDF processing
+* OCR extraction
+* Hindi and non-English documents
+* Multi-page PDFs
+* Multi-column articles
+* Table handling
+* Image-containing PDFs
+* Batch processing
+* Reviewer acceptance
+* Classification override
+* Audit logging
+* IMAP mailbox processing
+* Literature screening
+* Multi-case article screening
 
-Field-level source references link values back to the relevant PDF page where available.
+Detailed validation information is available in:
 
-Unknown information is represented as Not stated rather than being guessed.
+[View the Validation Matrix](VALIDATION_MATRIX.md)
 
-11. Classification
+---
 
-The classifier supports:
+## 🔐 Data Privacy and Safety
 
-SAFETY_REPORT
-QUALITY_COMPLAINT
-INFO_REQUEST
-NOT_RELEVANT
+This project is a prototype and uses synthetic data for testing and demonstration.
 
-Documents may receive multiple labels. The primary label follows the prototype priority rules where applicable.
+* No real patient data is included.
+* No real client data is included.
+* No confidential mailbox content is included.
+* Credentials must be configured locally.
+* Secrets must not be committed to source control.
+* AI-generated results must be reviewed by qualified human reviewers.
+* The prototype is not intended to make autonomous clinical or regulatory decisions.
 
-Authoritative fresh single-document validation results:
+---
 
-Safety Report       â†’ 95%
-Quality Complaint   â†’ 94%
-Info Request        â†’ 93%
-Not Relevant        â†’ 60%
-Hindi OCR Safety    â†’ 95%
+## 📚 Documentation
 
-These are observed prototype test outputs, not production performance claims.
+Additional documentation is available in the `docs` directory:
 
-12. Reviewer Workflow
+* [Project Write-up — PDF](docs/Clinevo_Smart_Inbox_Writeup.pdf)
+* [Project Write-up — DOCX](docs/Clinevo_Smart_Inbox_Writeup.docx)
+* [System Architecture Diagram](docs/architecture-diagram.png)
+* Application screenshots
+* [Validation Matrix](VALIDATION_MATRIX.md)
 
-Every inbox item exposes:
+---
 
-AI classification
+## 📌 Project Status
 
-Confidence
+**Status:** Working Prototype
 
-Summary
+The Clinevo Smart Inbox Assistant demonstrates an end-to-end workflow for healthcare shared-inbox processing, PDF and OCR review, AI-assisted classification, structured extraction, reviewer validation, audit logging, batch processing, and literature screening.
 
-Classification reason
+---
 
-Structured facts
+## 👤 Author
 
-Field-level confidence
+### Ashutosh Panwar
 
-Source/page references
+**B.Tech Computer Science & Engineering Graduate**
 
-Attachment access
+AI/ML Developer | Data Analyst | Android Developer
 
-Accept AI Classification
+### Technical Interests
 
-Override classification
+* Artificial Intelligence and Machine Learning
+* Python Development
+* Java and Spring Boot
+* Angular Development
+* Data Analytics
+* Document Intelligence
+* Healthcare Automation
+* REST API Development
 
-Audit log
+### Connect With Me
 
-Reviewer actions are persisted as timestamped audit records.
+* **GitHub:** [Ashutosh9-pan](https://github.com/Ashutosh9-pan)
+* **Portfolio:** [ashutosh-panwar-portfolio.vercel.app](https://ashutosh-panwar-portfolio.vercel.app/)
 
-13. Batch Processing
+---
 
-The dashboard supports batches of up to 15 PDFs.
-
-Endpoint:
-
-POST /api/batch/process-pdfs
-
-Latest validated 10-document batch run:
-
-Total documents:        10
-Successful:             10
-Failed:                  0
-Total processing time:  17.18 s
-Average/document:        1.72 s
-
-The dashboard reports per-document processing time as well.
-
-The latest measured 10-document run reported 17.18 s total and 1.72 s average/document. The authoritative category evidence is based on the individual checks plus the direct recheck of `dataset_normal_safety_01.pdf`. The captured batch-result screenshot was refreshed after the final classifier correction.
-
-See VALIDATION_MATRIX.md for the detailed validation record.
-
-14. Synthetic Dataset
-
-The test-data directory contains:
-
-10 sample email fixtures
-
-normal digital PDFs
-
-scanned/image PDFs
-
-published-style article PDFs
-
-Hindi/non-English PDFs
-
-PQC-only examples
-
-MI-only examples
-
-an irrelevant document
-
-sample JSON outputs
-
-The exact coverage is listed in:
-
-test-data/dataset_manifest.json
-
-The sample email fixtures are in:
-
-test-data/sample_emails.json
-
-Sample extracted JSON outputs are in:
-
-test-data/sample_outputs/
-
-15. Literature Screening Bonus
-
-The optional literature-screening extension is included for synthetic article PDFs.
-
-It supports:
-
-independent article upload
-
-identifiable patient-case relevance decisions
-
-multiple-case splitting for synthetic multi-case content
-
-case summaries
-
-relevance reasons
-
-This extension reuses the reviewer-oriented UI and AI processing patterns where appropriate.
-
-16. Validation
-
-Detailed actual test results are documented in:
-
-VALIDATION_MATRIX.md
-
-The matrix records:
-
-four-category classification
-
-confidence and reasons
-
-OCR/scanned handling
-
-Hindi/non-English handling
-
-table extraction
-
-image detection and human-review flag
-
-structured extraction
-
-field confidence
-
-source/page traceability
-
-reviewer accept/override
-
-timestamped audit logging
-
-queue health
-
-batch timing
-
-literature screening
-
-dataset coverage
-
-17. Database Note
-
-The local prototype currently uses H2 file storage for simple setup and reproducible evaluation.
-Oracle was not used in this prototype because the assignment is evaluated as a local runnable prototype; H2 avoids requiring an Oracle server/installation and keeps setup lightweight, self-contained, and reproducible. The persistence boundary is kept separate so the prototype can be migrated to an enterprise database such as Oracle for production, with credentials and secrets managed outside source control.
-
-18. Queue / Processing Note
-
-The current prototype provides mailbox polling and batch processing with an in-process FIFO queue and dedicated worker.
-
-The HTTP/API path waits for the queued processing result, while PDF/OCR/AI work executes inside the queue worker. A production implementation can replace the in-process queue with durable messaging and a scalable worker pool for stronger retry handling, back-pressure, persistence, and horizontal scaling.
-
-19. Security and Data Handling
-
-Test data is synthetic.
-
-No real patient data is required for evaluation.
-
-Mailbox credentials must remain local and must not be committed to Git.
-
-Reviewer actions are audit logged.
-
-Unknown facts are not invented.
-
-Cloud AI is not required by the local prototype.
-
-20. Suggested Demo Flow
-
-Start AI service.
-
-Start backend.
-
-Start frontend.
-
-Open http://localhost:4200.
-
-Upload a Safety Report PDF.
-
-Review extracted patient/product/reaction/severity facts and field confidence.
-
-Open source traceability and attachment.
-
-Demonstrate Accept or Override and Audit Log.
-
-Upload a PQC-only PDF.
-
-Upload an MI-only PDF.
-
-Upload a scanned Hindi safety PDF to demonstrate OCR.
-
-Run a 10-document batch and show timing results.
-
-Demonstrate the Gmail test mailbox flow with a synthetic email + PDF attachment.
-
-Optionally demonstrate literature screening with a synthetic article.
-
-21. Limitations
-
-This is an evaluation prototype. Classification is rule-based/heuristic rather than a production-trained pharmacovigilance model. Article handling, OCR, table detection, and image review are designed for demonstrable synthetic test cases.
-
-Production deployment would require stronger model evaluation, regulatory validation, enterprise authentication, durable job queues, observability, database infrastructure, and formal security controls.
-
-
-
-
-
+<p align="center">
+  <b>Built with dedication to smarter healthcare communication and reviewer-assisted document intelligence.</b>
+</p>
