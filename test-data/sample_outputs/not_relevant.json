@@ -1,0 +1,25 @@
+{
+  "document": "clinevo_synthetic_not_relevant_clean.pdf",
+  "classification": "NOT_RELEVANT",
+  "confidence": 0.6,
+  "reason": "No strong healthcare safety report, quality complaint, or information request indicators were found.",
+  "patient": {
+    "status": "Not stated"
+  },
+  "reporter": {
+    "status": "Not stated"
+  },
+  "product": {
+    "status": "Not stated"
+  },
+  "reaction": {
+    "status": "Not stated"
+  },
+  "severity": {
+    "status": "Not stated"
+  },
+  "narrative": "The document is a synthetic business/recruitment notice unrelated to the healthcare inbox workflow.",
+  "traceability": [
+    "PDF Page 1"
+  ]
+}

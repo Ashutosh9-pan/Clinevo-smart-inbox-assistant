@@ -1,0 +1,42 @@
+{
+  "document": "sample-safety-report.pdf",
+  "classification": "SAFETY_REPORT",
+  "confidence": 0.95,
+  "reason": "The document describes a patient reaction or adverse event associated with a medicinal product.",
+  "patient": {
+    "age": "42 years",
+    "sex": "Female",
+    "weight": "68 kg",
+    "relevantHistory": "Mild seasonal allergies",
+    "source": "PDF Page 1"
+  },
+  "reporter": {
+    "name": "Dr. Anita Mehra",
+    "role": "Physician",
+    "country": "India",
+    "source": "PDF Page 1"
+  },
+  "product": {
+    "name": "Fictional Drug Zeta 10 mg",
+    "dose": "10 mg",
+    "route": "Oral",
+    "startDate": "2026-08-30",
+    "stopDate": "2026-09-01",
+    "source": "PDF Page 1"
+  },
+  "reaction": {
+    "description": "The patient developed nausea approximately six hours after taking the fictional product.",
+    "eventDate": "2026-09-02",
+    "outcome": "Recovering",
+    "source": "PDF Page 1"
+  },
+  "severity": {
+    "criteria": "No hospitalization reported",
+    "serious": "No",
+    "source": "PDF Page 1"
+  },
+  "narrative": "A fictional 42-year-old female patient experienced nausea after oral administration of Fictional Drug Zeta 10 mg. The event improved after the product was stopped. No hospitalization was reported.",
+  "traceability": [
+    "PDF Page 1"
+  ]
+}

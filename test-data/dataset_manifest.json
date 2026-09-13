@@ -1,0 +1,33 @@
+{
+  "purpose": "Synthetic test dataset for Clinevo Smart Inbox Assistant",
+  "syntheticDataOnly": true,
+  "requiredCoverage": {
+    "sampleEmails": 10,
+    "normalDigitalPdfs": 5,
+    "scannedOrHandwrittenPdfs": 2,
+    "publishedArticlePdfs": 5,
+    "nonEnglishPdfs": 2,
+    "pqcOnlyPdfs": 2,
+    "miOnlyPdfs": 2,
+    "irrelevantPdfs": 1
+  },
+  "classificationCoverage": {
+    "pqcOnly": [
+      "dataset_normal_quality_01.pdf",
+      "dataset_normal_quality_02.pdf"
+    ],
+    "miOnly": [
+      "dataset_normal_info_01.pdf",
+      "dataset_normal_info_02.pdf"
+    ],
+    "irrelevant": [
+      "dataset_irrelevant_resume.pdf"
+    ]
+  },
+  "notes": [
+    "All patient, reporter, product, article and complaint information is fictional.",
+    "The five article PDFs include case/patient sections followed by discussion or references.",
+    "The two scanned PDFs are image-only to exercise OCR fallback.",
+    "The two non-English PDFs are Hindi; one is image-only for OCR."
+  ]
+}

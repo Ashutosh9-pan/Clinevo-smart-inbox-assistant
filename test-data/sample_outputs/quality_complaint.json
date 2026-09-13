@@ -1,0 +1,34 @@
+{
+  "document": "sample_quality_complaint.pdf",
+  "classification": "QUALITY_COMPLAINT",
+  "confidence": 0.94,
+  "reason": "The document describes a physical, packaging, batch, or product-quality problem.",
+  "reporter": {
+    "name": "Ms. Priya Nair",
+    "role": "Pharmacist",
+    "country": "India",
+    "source": "PDF Page 1"
+  },
+  "product": {
+    "name": "Fictional Drug Zeta 10 mg",
+    "dose": "10 mg",
+    "batchLot": "SYN-BATCH-2409",
+    "source": "PDF Page 1"
+  },
+  "qualityComplaint": {
+    "issueDescription": "The outer carton was received with a torn corner and crushed packaging. The product container itself appeared sealed.",
+    "packagingIssue": "Torn corner and crushed outer carton",
+    "photoReference": "Photo mentioned",
+    "source": "PDF Page 1"
+  },
+  "images": [
+    {
+      "description": "Image associated with potentially damaged product or packaging; human review required.",
+      "humanReviewRequired": true,
+      "source": "PDF Page 1"
+    }
+  ],
+  "traceability": [
+    "PDF Page 1"
+  ]
+}

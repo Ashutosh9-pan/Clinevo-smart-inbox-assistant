@@ -1,0 +1,1594 @@
+<div class="app-shell">
+
+  <!-- =====================================================
+       TOP HEADER
+       ===================================================== -->
+  <header class="topbar">
+
+    <div class="brand">
+
+      <div class="brand-icon">
+        ✦
+      </div>
+
+      <div>
+        <h1>Smart Inbox Assistant</h1>
+        <p>Healthcare Email Review Dashboard</p>
+      </div>
+
+    </div>
+
+    <div class="system-status">
+      <span class="status-dot"></span>
+      AI Service Online
+    </div>
+
+  </header>
+
+
+  <!-- =====================================================
+       MAIN DASHBOARD
+       ===================================================== -->
+  <main class="dashboard">
+
+    <!-- ERROR -->
+    <div
+      *ngIf="error"
+      class="error-banner">
+
+      <strong>System Error</strong>
+
+      <span>
+        {{ error }}
+      </span>
+
+    </div>
+
+
+    <!-- ===================================================
+         PDF UPLOAD
+         =================================================== -->
+    <div class="upload-panel">
+
+      <div>
+
+        <h3>
+          Upload Healthcare PDF
+        </h3>
+
+        <p>
+          Select a synthetic healthcare document for AI processing.
+        </p>
+
+      </div>
+
+
+      <div class="upload-actions">
+
+        <input
+          #pdfInput
+          type="file"
+          accept="application/pdf"
+          hidden
+          (change)="uploadPdf(pdfInput.files![0])"
+        />
+
+        <button
+          type="button"
+          class="upload-btn"
+          (click)="pdfInput.click()">
+
+          + Upload PDF
+
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================
+         BATCH PDF PROCESSING
+         Supports the assignment's 10-15 document test batch.
+         =================================================== -->
+    <section class="batch-panel">
+
+      <div class="batch-panel-header">
+
+        <div>
+          <h3>
+            Batch Process PDFs
+          </h3>
+
+          <p>
+            Process up to 15 synthetic healthcare PDFs and review
+            per-document processing time.
+          </p>
+        </div>
+
+        <span class="batch-limit-badge">
+          UP TO 15 DOCUMENTS
+        </span>
+
+      </div>
+
+
+      <div class="batch-upload-row">
+
+        <input
+          #batchPdfInput
+          type="file"
+          accept="application/pdf"
+          multiple
+          hidden
+          (change)="selectBatchFiles(batchPdfInput.files)"
+        />
+
+        <button
+          type="button"
+          class="upload-btn batch-select-btn"
+          (click)="batchPdfInput.click()">
+
+          + Select PDFs
+
+        </button>
+
+
+        <span
+          *ngIf="batchFiles.length > 0"
+          class="batch-file-count">
+
+          {{ batchFiles.length }}
+          {{ batchFiles.length === 1 ? 'PDF' : 'PDFs' }}
+          selected
+
+        </span>
+
+
+        <button
+          *ngIf="batchFiles.length > 0"
+          type="button"
+          class="batch-clear-btn"
+          (click)="clearBatchFiles()">
+
+          Clear Selection
+
+        </button>
+
+
+        <button
+          *ngIf="batchFiles.length > 0"
+          type="button"
+          class="batch-process-btn"
+          [disabled]="batchProcessing"
+          (click)="processBatch()">
+
+          {{
+            batchProcessing
+              ? 'Processing...'
+              : 'Process Batch'
+          }}
+
+        </button>
+
+      </div>
+
+
+      <!-- SELECTED FILES -->
+      <div
+        *ngIf="batchFiles.length > 0"
+        class="batch-file-list">
+
+        <div
+          *ngFor="let file of batchFiles; let i = index"
+          class="batch-file-row">
+
+          <span class="batch-file-number">
+            {{ i + 1 }}
+          </span>
+
+          <span class="batch-file-name">
+            {{ file.name }}
+          </span>
+
+          <span class="batch-file-size">
+            {{ formatBatchFileSize(file.size) }}
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- BATCH ERROR -->
+      <div
+        *ngIf="batchError"
+        class="batch-error">
+
+        {{ batchError }}
+
+      </div>
+
+
+      <!-- BATCH RESULT SUMMARY -->
+      <section
+        *ngIf="batchSummary"
+        class="batch-results">
+
+        <div class="batch-results-header">
+
+  <div>
+    <h4>
+      Batch Processing Result
+    </h4>
+
+    <p>
+      Per-document processing summary
+    </p>
+  </div>
+
+  <span
+    class="batch-status-badge"
+    [ngClass]="getBatchStatusClass(batchSummary.batchStatus)">
+
+    {{ batchSummary.batchStatus }}
+
+  </span>
+
+</div>
+
+
+        <div class="batch-stats-grid">
+
+          <div class="batch-stat">
+            <span>Total Documents</span>
+            <strong>
+              {{ batchSummary.totalDocuments }}
+            </strong>
+          </div>
+
+          <div class="batch-stat">
+            <span>Successful</span>
+            <strong>
+              {{ batchSummary.successfulDocuments }}
+            </strong>
+          </div>
+
+          <div class="batch-stat">
+            <span>Failed</span>
+            <strong>
+              {{ batchSummary.failedDocuments }}
+            </strong>
+          </div>
+
+          <div class="batch-stat">
+            <span>Total Time</span>
+            <strong>
+              {{ formatBatchTime(batchSummary.totalProcessingTimeMs) }}
+            </strong>
+          </div>
+
+          <div class="batch-stat">
+            <span>Average / Document</span>
+            <strong>
+              {{ formatBatchTime(batchSummary.averageProcessingTimeMs) }}
+            </strong>
+          </div>
+
+        </div>
+
+
+        <!-- PER DOCUMENT TIMING -->
+        <div
+          *ngIf="batchSummary.documents?.length"
+          class="batch-table-wrapper">
+
+          <table class="batch-table">
+
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Document</th>
+                <th>Status</th>
+                <th>Classification</th>
+                <th>Confidence</th>
+                <th>Processing Time</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr
+                *ngFor="
+                  let document of batchSummary.documents;
+                  let i = index
+                ">
+
+                <td>
+                  {{ i + 1 }}
+                </td>
+
+                <td>
+                  <strong>
+                    {{ document.fileName }}
+                  </strong>
+                </td>
+
+                <td>
+                  <span
+                    class="batch-document-status"
+                    [ngClass]="
+                      getBatchStatusClass(
+                        document.status
+                      )
+                    ">
+
+                    {{ document.status }}
+
+                  </span>
+                </td>
+
+                <td>
+                  {{
+                    document.classification
+                      ? formatClassificationLabel(
+                          document.classification
+                        )
+                      : '—'
+                  }}
+                </td>
+
+                <td>
+                  <span
+                    *ngIf="
+                      document.confidence !== null &&
+                      document.confidence !== undefined
+                    ">
+
+                    {{
+                      document.confidence * 100
+                        | number:'1.0-0'
+                    }}%
+
+                  </span>
+
+                  <span
+                    *ngIf="
+                      document.confidence === null ||
+                      document.confidence === undefined
+                    ">
+
+                    —
+
+                  </span>
+                </td>
+
+                <td>
+                  {{
+                    formatBatchTime(
+                      document.processingTimeMs
+                    )
+                  }}
+                </td>
+
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </section>
+
+    </section>
+
+
+
+    <!-- ===================================================
+         LITERATURE SCREENING BONUS
+         Independent article screening
+         =================================================== -->
+    <section class="literature-panel">
+
+      <div class="literature-panel-header">
+
+        <div class="literature-heading">
+          <div class="literature-icon">LIT</div>
+
+          <div>
+            <h3>Literature Screening</h3>
+            <p>
+              Bonus workflow for independent article PDFs:
+              identify reportable patient cases, split multiple cases,
+              and show the screening rationale.
+            </p>
+          </div>
+        </div>
+
+        <span class="literature-bonus-badge">
+          BONUS · +30%
+        </span>
+
+      </div>
+
+      <div class="literature-upload-row">
+
+        <input
+          #literatureInput
+          type="file"
+          accept="application/pdf"
+          multiple
+          hidden
+          (change)="selectLiteratureFiles(literatureInput.files)"
+        />
+
+        <button
+          type="button"
+          class="upload-btn literature-select-btn"
+          (click)="literatureInput.click()">
+
+          + Select Article PDFs
+
+        </button>
+
+        <span
+          *ngIf="literatureFiles.length > 0"
+          class="literature-file-count">
+
+          {{ literatureFiles.length }}
+          {{ literatureFiles.length === 1 ? 'article' : 'articles' }}
+          selected
+
+        </span>
+
+        <button
+          *ngIf="literatureFiles.length > 0"
+          type="button"
+          class="literature-clear-btn"
+          (click)="clearLiteratureFiles()">
+
+          Clear
+
+        </button>
+
+        <button
+          *ngIf="literatureFiles.length > 0"
+          type="button"
+          class="literature-process-btn"
+          [disabled]="literatureProcessing"
+          (click)="screenLiterature()">
+
+          {{
+            literatureProcessing
+              ? 'Screening...'
+              : literatureFiles.length === 1
+                ? 'Screen Article'
+                : 'Screen Batch'
+          }}
+
+        </button>
+
+      </div>
+
+
+      <div
+        *ngIf="literatureFiles.length > 0"
+        class="literature-file-list">
+
+        <div
+          *ngFor="
+            let file of literatureFiles;
+            let i = index
+          "
+          class="literature-file-row">
+
+          <span class="literature-file-number">
+            {{ i + 1 }}
+          </span>
+
+          <span class="literature-file-name">
+            {{ file.name }}
+          </span>
+
+          <span class="literature-file-size">
+            {{ formatBatchFileSize(file.size) }}
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <div
+        *ngIf="literatureError"
+        class="literature-error">
+
+        {{ literatureError }}
+
+      </div>
+
+
+      <!-- SINGLE ARTICLE RESULT -->
+      <section
+        *ngIf="
+          literatureResult &&
+          !literatureIsBatchResult
+        "
+        class="literature-results">
+
+        <div class="literature-results-header">
+
+          <div>
+            <span class="literature-eyebrow">
+              ARTICLE SCREENING RESULT
+            </span>
+
+            <h4>
+              {{ literatureResult.fileName }}
+            </h4>
+
+            <p>
+              {{
+                literatureResult.isPublishedArticle
+                  ? 'Published article detected'
+                  : 'Published article not detected'
+              }}
+            </p>
+          </div>
+
+          <span
+            class="literature-decision-badge"
+            [ngClass]="
+              getLiteratureDecisionClass(
+                literatureResult.screeningDecision
+              )
+            ">
+
+            {{ literatureResult.screeningDecision }}
+
+          </span>
+
+        </div>
+
+
+        <div class="literature-stat-grid">
+
+          <div class="literature-stat">
+            <span>Patient Cases</span>
+            <strong>
+              {{ literatureResult.identifiableCaseCount || 0 }}
+            </strong>
+          </div>
+
+          <div class="literature-stat">
+            <span>Relevant Cases</span>
+            <strong>
+              {{ literatureRelevantCases }}
+            </strong>
+          </div>
+
+          <div class="literature-stat">
+            <span>References Removed</span>
+            <strong>
+              {{
+                literatureResult.referencesRemoved
+                  ? 'Yes'
+                  : 'No'
+              }}
+            </strong>
+          </div>
+
+        </div>
+
+
+        <div class="literature-reason-box">
+
+          <span>Relevance / Screening Reason</span>
+
+          <p>
+            {{
+              literatureResult.articleReason ||
+              'No article-level reason stated.'
+            }}
+          </p>
+
+        </div>
+
+
+        <div
+          *ngIf="literatureResult.cases?.length"
+          class="literature-case-list">
+
+          <article
+            *ngFor="
+              let caseItem of literatureResult.cases
+            "
+            class="literature-case-card">
+
+            <div class="literature-case-top">
+
+              <div>
+                <span class="literature-case-label">
+                  CASE {{ caseItem.caseNumber }}
+                </span>
+
+                <h5>
+                  {{
+                    caseItem.identifiablePatientCase
+                      ? 'Identifiable patient case'
+                      : 'No identifiable patient case'
+                  }}
+                </h5>
+              </div>
+
+              <span
+                class="literature-case-badge"
+                [ngClass]="
+                  getLiteratureDecisionClass(
+                    caseItem.screeningDecision
+                  )
+                ">
+
+                {{
+                  caseItem.identifiablePatientCase
+                    ? 'REPORTABLE REVIEW'
+                    : 'NOT IDENTIFIABLE'
+                }}
+
+              </span>
+
+            </div>
+
+            <div class="literature-case-grid">
+
+              <div>
+                <span>Summary</span>
+                <p>{{ caseItem.summary }}</p>
+              </div>
+
+              <div>
+                <span>Relevance Reason</span>
+                <p>{{ caseItem.relevanceReason }}</p>
+              </div>
+
+            </div>
+
+            <div class="literature-source-row">
+
+              <span>Source</span>
+              <strong>{{ caseItem.source }}</strong>
+
+            </div>
+
+            <div class="literature-preview">
+              {{ caseItem.caseTextPreview }}
+            </div>
+
+          </article>
+
+        </div>
+
+      </section>
+
+
+      <!-- BATCH ARTICLE RESULT -->
+      <section
+        *ngIf="
+          literatureResult &&
+          literatureIsBatchResult
+        "
+        class="literature-results">
+
+        <div class="literature-results-header">
+
+          <div>
+            <span class="literature-eyebrow">
+              LITERATURE BATCH RESULT
+            </span>
+
+            <h4>
+              Independent article screening completed
+            </h4>
+
+            <p>
+              Per-document screening and processing timing
+            </p>
+          </div>
+
+          <span
+            class="literature-decision-badge"
+            [ngClass]="
+              getLiteratureStatusClass(
+                literatureResult.status
+              )
+            ">
+
+            {{ literatureResult.status }}
+
+          </span>
+
+        </div>
+
+
+        <div class="literature-stat-grid">
+
+          <div class="literature-stat">
+            <span>Documents</span>
+            <strong>
+              {{ literatureResult.totalDocuments }}
+            </strong>
+          </div>
+
+          <div class="literature-stat">
+            <span>Successful</span>
+            <strong>
+              {{ literatureResult.successfulDocuments }}
+            </strong>
+          </div>
+
+          <div class="literature-stat">
+            <span>Cases Found</span>
+            <strong>
+              {{ literatureTotalCases }}
+            </strong>
+          </div>
+
+          <div class="literature-stat">
+            <span>Total Time</span>
+            <strong>
+              {{
+                formatBatchTime(
+                  literatureResult.totalProcessingTimeMs
+                )
+              }}
+            </strong>
+          </div>
+
+        </div>
+
+
+        <div class="literature-batch-table-wrapper">
+
+          <table class="literature-batch-table">
+
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Article</th>
+                <th>Decision</th>
+                <th>Cases</th>
+                <th>Processing Time</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr
+                *ngFor="
+                  let document of literatureResult.documents;
+                  let i = index
+                ">
+
+                <td>{{ i + 1 }}</td>
+
+                <td>
+                  <strong>
+                    {{ document.fileName }}
+                  </strong>
+
+                  <small
+                    *ngIf="document.error">
+
+                    {{ document.error }}
+
+                  </small>
+                </td>
+
+                <td>
+
+                  <span
+                    class="literature-table-status"
+                    [ngClass]="
+                      getLiteratureStatusClass(
+                        document.status
+                      )
+                    ">
+
+                    {{
+                      document.screeningDecision ||
+                      document.status
+                    }}
+
+                  </span>
+
+                </td>
+
+                <td>
+                  {{ document.identifiableCaseCount || 0 }}
+                </td>
+
+                <td>
+                  {{
+                    formatBatchTime(
+                      document.processingTimeMs
+                    )
+                  }}
+                </td>
+
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </section>
+
+    </section>
+
+
+    <!-- ===================================================
+         EMPTY STATE
+         =================================================== -->
+    <div
+      *ngIf="!loading && inboxItems.length === 0"
+      class="empty-state">
+
+      <div class="empty-icon">
+        ✉
+      </div>
+
+      <h2>
+        No inbox items found
+      </h2>
+
+      <p>
+        Upload a healthcare email or PDF document
+        to start AI-assisted review.
+      </p>
+
+    </div>
+
+
+    <!-- ===================================================
+         COMPACT DASHBOARD STATS
+         =================================================== -->
+    <section class="stats-grid">
+
+      <div class="stat-card stat-total">
+        <div class="stat-icon">✉</div>
+        <div class="stat-content">
+          <span class="stat-label">Total Inbox</span>
+          <strong class="stat-value">{{ totalItems }}</strong>
+          <span class="stat-caption">All items</span>
+        </div>
+      </div>
+
+      <div class="stat-card stat-pending">
+        <div class="stat-icon">◷</div>
+        <div class="stat-content">
+          <span class="stat-label">Pending</span>
+          <strong class="stat-value">{{ pendingItems }}</strong>
+          <span class="stat-caption">Awaiting review</span>
+        </div>
+      </div>
+
+      <div class="stat-card stat-safety">
+        <div class="stat-icon">!</div>
+        <div class="stat-content">
+          <span class="stat-label">Safety</span>
+          <strong class="stat-value">{{ safetyReports }}</strong>
+          <span class="stat-caption">Safety reports</span>
+        </div>
+      </div>
+
+      <div class="stat-card stat-quality">
+        <div class="stat-icon">◆</div>
+        <div class="stat-content">
+          <span class="stat-label">Quality</span>
+          <strong class="stat-value">{{ qualityComplaints }}</strong>
+          <span class="stat-caption">Complaints</span>
+        </div>
+      </div>
+
+      <div class="stat-card stat-info">
+        <div class="stat-icon">?</div>
+        <div class="stat-content">
+          <span class="stat-label">Info</span>
+          <strong class="stat-value">{{ infoRequests }}</strong>
+          <span class="stat-caption">Requests</span>
+        </div>
+      </div>
+
+      <div class="stat-card stat-irrelevant">
+        <div class="stat-icon">—</div>
+        <div class="stat-content">
+          <span class="stat-label">Not Relevant</span>
+          <strong class="stat-value">{{ notRelevantItems }}</strong>
+          <span class="stat-caption">Outside workflow</span>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         REVIEW QUEUE HEADER
+         =================================================== -->
+    <div
+      *ngIf="inboxItems.length > 0"
+      class="section-header">
+
+      <div>
+
+        <h2>
+          Review Queue
+        </h2>
+
+        <p>
+          {{ filteredInboxItems.length }}
+          of
+          {{ inboxItems.length }}
+          {{ inboxItems.length === 1 ? 'item' : 'items' }}
+          {{ searchTerm ? 'matching search' : 'in queue' }}
+        </p>
+
+      </div>
+
+      <div class="queue-badge">
+        LIVE QUEUE
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================
+         SEARCH + BULK ACTIONS
+         =================================================== -->
+    <div
+      *ngIf="inboxItems.length > 0"
+      class="queue-toolbar">
+
+      <!-- SEARCH -->
+      <div class="search-box">
+
+        <span class="search-icon">
+          ⌕
+        </span>
+
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          placeholder="Search subject, sender, classification or PDF..."
+        />
+
+        <button
+          *ngIf="searchTerm"
+          type="button"
+          class="clear-search-btn"
+          (click)="searchTerm = ''; classificationFilter = 'ALL'"
+          aria-label="Clear search">
+
+          ×
+
+        </button>
+
+      </div>
+
+
+      <!-- CLASSIFICATION FILTER -->
+      <div class="classification-filter-box">
+        <span class="filter-icon">⌄</span>
+        <select
+          class="classification-filter"
+          [(ngModel)]="classificationFilter"
+          aria-label="Filter by classification">
+          <option value="ALL">All Classifications</option>
+          <option value="SAFETY_REPORT">Safety Report</option>
+          <option value="QUALITY_COMPLAINT">Quality Complaint</option>
+          <option value="INFO_REQUEST">Info Request</option>
+          <option value="NOT_RELEVANT">Not Relevant</option>
+        </select>
+      </div>
+
+
+      <!-- SELECT ALL -->
+      <label class="select-all-control">
+
+        <input
+          type="checkbox"
+          [checked]="allVisibleSelected"
+          (change)="toggleSelectAll()"
+        />
+
+        <span>
+          Select All
+        </span>
+
+      </label>
+
+
+      <!-- SELECTED COUNT -->
+      <span
+        *ngIf="selectedCount > 0"
+        class="selected-count">
+
+        {{ selectedCount }}
+        selected
+
+      </span>
+
+
+      <!-- DELETE SELECTED -->
+      <button
+        *ngIf="selectedCount > 0"
+        type="button"
+        class="delete-selected-btn"
+        (click)="deleteSelected()">
+
+        🗑 Delete Selected
+
+      </button>
+
+
+      <!-- CLEAR ALL -->
+      <button
+        type="button"
+        class="clear-all-btn"
+        (click)="clearAll()">
+
+        Clear All
+
+      </button>
+
+    </div>
+
+
+    <!-- ===================================================
+         NO SEARCH RESULTS
+         =================================================== -->
+    <div
+      *ngIf="
+        inboxItems.length > 0 &&
+        filteredInboxItems.length === 0
+      "
+      class="empty-state search-empty">
+
+      <div class="empty-icon">
+        ⌕
+      </div>
+
+      <h2>
+        No matching inbox items
+      </h2>
+
+      <p>
+        Try a different search term.
+      </p>
+
+      <button
+        type="button"
+        class="upload-btn"
+        (click)="searchTerm = ''; classificationFilter = 'ALL'">
+
+        Clear Search
+
+      </button>
+
+    </div>
+
+
+    <!-- ===================================================
+         INBOX CARDS
+         =================================================== -->
+    <div
+      *ngFor="let item of filteredInboxItems"
+      class="inbox-card"
+      [class.item-selected]="isItemSelected(item.id)">
+
+
+      <!-- =================================================
+           CARD HEADER
+           ================================================= -->
+      <div class="card-top">
+
+        <div class="subject-section">
+
+          <!-- SELECT ITEM -->
+          <label
+            class="item-checkbox"
+            title="Select this item">
+
+            <input
+              type="checkbox"
+              [checked]="isItemSelected(item.id)"
+              (change)="toggleItemSelection(item.id)"
+            />
+
+            <span class="custom-checkbox"></span>
+
+          </label>
+
+
+          <div class="mail-icon">
+            ✉
+          </div>
+
+
+          <div>
+
+            <h3>
+              {{ item.subject }}
+            </h3>
+
+            <p class="sender">
+
+              From
+
+              <strong>
+                {{ item.sender }}
+              </strong>
+
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <!-- =================================================
+             CLASSIFICATION BADGES
+             ================================================= -->
+        <div class="classification-badges">
+
+          <!-- PRIMARY CLASSIFICATION -->
+          <div
+            class="classification-badge"
+            [ngClass]="getClassificationClass(item.classification)">
+
+            <span class="badge-dot"></span>
+
+            {{ formatClassificationLabel(item.classification) }}
+
+          </div>
+
+
+          <!-- SECONDARY CLASSIFICATIONS -->
+          <ng-container
+            *ngFor="
+              let classification of
+              getClassifications(
+                item.classifications,
+                item.classification
+              )
+            ">
+
+            <div
+              *ngIf="classification !== item.classification"
+              class="classification-badge secondary-classification"
+              [ngClass]="getClassificationClass(classification)">
+
+              <span class="badge-dot"></span>
+
+              {{ formatClassificationLabel(classification) }}
+
+            </div>
+
+          </ng-container>
+
+        </div>
+
+      </div>
+
+
+      <!-- =================================================
+           METADATA
+           ================================================= -->
+      <div class="metadata-row">
+
+        <div class="meta-item">
+
+          <span class="meta-label">
+            Date
+          </span>
+
+          <span class="meta-value">
+
+            {{
+              item.emailDate
+                ? (item.emailDate | date:'medium')
+                : 'PDF Upload'
+            }}
+
+          </span>
+
+        </div>
+
+
+        <div class="meta-item">
+
+          <span class="meta-label">
+            Confidence
+          </span>
+
+          <span class="confidence-value">
+
+            {{
+              item.classificationConfidence * 100
+                | number:'1.0-0'
+            }}%
+
+          </span>
+
+        </div>
+
+
+        <div class="meta-item">
+
+          <span class="meta-label">
+            Review Status
+          </span>
+
+          <span
+            class="review-status"
+            [ngClass]="{
+
+              'pending':
+                item.reviewerDecision === 'PENDING',
+
+              'accepted':
+                item.reviewerDecision === 'ACCEPTED',
+
+              'overridden':
+                item.reviewerDecision === 'OVERRIDDEN'
+
+            }">
+
+            {{ item.reviewerDecision }}
+
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- =================================================
+           CONFIDENCE BAR
+           ================================================= -->
+      <div class="confidence-bar">
+
+        <div
+          class="confidence-fill"
+          [style.width.%]="
+            item.classificationConfidence * 100
+          ">
+
+        </div>
+
+      </div>
+
+
+      <!-- =================================================
+           AI SUMMARY
+           ================================================= -->
+      <div class="info-block">
+
+        <div class="info-title">
+
+          <span class="info-icon">
+            AI
+          </span>
+
+          AI Summary
+
+        </div>
+
+        <p>
+          {{ item.aiSummary }}
+        </p>
+
+      </div>
+
+
+      <!-- =================================================
+           CLASSIFICATION REASON
+           ================================================= -->
+      <div class="info-block reason-block">
+
+        <div class="info-title">
+
+          <span class="info-icon">
+            ?
+          </span>
+
+          Classification Reason
+
+        </div>
+
+        <p>
+          {{ item.classificationReason }}
+        </p>
+
+      </div>
+
+
+      <!-- =================================================
+           EXTRACTED FACTS
+           ================================================= -->
+      <div
+        *ngIf="item.extractedFacts"
+        class="info-block extracted-facts-block">
+
+        <div class="info-title">
+
+          <span class="info-icon">
+            ✓
+          </span>
+
+          Extracted Facts
+
+        </div>
+
+
+        <div
+          class="facts-content"
+          [innerHTML]="
+            formatFacts(item.extractedFacts)
+          ">
+
+        </div>
+
+      </div>
+
+
+      <!-- =================================================
+           SOURCE TRACEABILITY
+           ================================================= -->
+      <div
+        *ngIf="item.sourceReferences"
+        class="info-block source-block">
+
+        <div class="info-title">
+
+          <span class="info-icon">
+            ⌕
+          </span>
+
+          Source Traceability
+
+        </div>
+
+        <p>
+          {{ item.sourceReferences }}
+        </p>
+
+      </div>
+
+
+      <!-- =================================================
+           SOURCE ATTACHMENT
+           ================================================= -->
+      <div
+        class="attachment-box attachment-clickable"
+        role="button"
+        tabindex="0"
+
+        (click)="openAttachment(item)"
+
+        (keydown.enter)="openAttachment(item)"
+
+        (keydown.space)="openAttachment(item)"
+      >
+
+        <div class="attachment-icon">
+          PDF
+        </div>
+
+
+        <div>
+
+          <span class="attachment-label">
+            Source Attachment · Click to Open
+          </span>
+
+          <strong>
+            {{ item.attachmentName || 'No attachment' }}
+          </strong>
+
+        </div>
+
+      </div>
+
+
+      <!-- =================================================
+           REVIEW ACTIONS
+           ================================================= -->
+      <div class="review-section">
+
+        <div class="review-title">
+          Reviewer Decision
+        </div>
+
+
+        <div class="review-actions">
+
+
+          <!-- ACCEPT -->
+          <button
+            class="accept-btn"
+            type="button"
+
+            (click)="acceptItem(item)"
+
+            [disabled]="
+              item.reviewerDecision === 'ACCEPTED'
+            ">
+
+            ✓
+            Accept AI Classification
+
+          </button>
+
+
+          <!-- OVERRIDE -->
+          <div class="override-controls">
+
+            <select
+              #classificationSelect
+              class="classification-select">
+
+              <option value="SAFETY_REPORT">
+                Safety Report
+              </option>
+
+              <option value="QUALITY_COMPLAINT">
+                Quality Complaint
+              </option>
+
+              <option value="INFO_REQUEST">
+                Info Request
+              </option>
+
+              <option value="NOT_RELEVANT">
+                Not Relevant
+              </option>
+
+            </select>
+
+
+            <button
+              class="override-btn"
+              type="button"
+
+              (click)="
+                overrideItem(
+                  item,
+                  classificationSelect.value
+                )
+              ">
+
+              Override
+
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- =================================================
+           AUDIT LOG
+           ================================================= -->
+      <div class="audit-section">
+
+        <div class="audit-header">
+
+          <div>
+
+            <div class="audit-title">
+              Audit Log
+            </div>
+
+            <div class="audit-subtitle">
+              Reviewer actions for this inbox item
+            </div>
+
+          </div>
+
+
+          <button
+            type="button"
+            class="audit-btn"
+
+            (click)="loadAuditLogs(item.id)">
+
+            View Audit
+
+          </button>
+
+        </div>
+
+
+        <!-- =================================================
+             AUDIT ENTRIES
+             ================================================= -->
+        <div
+          *ngIf="
+            selectedAuditItemId === item.id &&
+            auditLogs[item.id]?.length
+          "
+          class="audit-list">
+
+
+          <div
+            *ngFor="
+              let log of auditLogs[item.id]
+            "
+            class="audit-entry">
+
+
+            <div class="audit-action">
+              {{ log.action }}
+            </div>
+
+
+            <div class="audit-details">
+              {{ log.details }}
+            </div>
+
+
+            <div class="audit-meta">
+
+              {{ log.previousDecision }}
+
+              →
+
+              {{ log.newDecision }}
+
+              ·
+
+              {{ log.previousClassification }}
+
+              →
+
+              {{ log.newClassification }}
+
+              ·
+
+              {{ log.timestamp | date:'medium' }}
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- =================================================
+             NO AUDIT RECORDS
+             ================================================= -->
+        <div
+          *ngIf="
+            selectedAuditItemId === item.id &&
+            auditLogs[item.id]?.length === 0
+          "
+          class="audit-empty">
+
+          No audit actions recorded yet.
+
+        </div>
+
+      </div>
+
+
+    </div>
+
+
+  </main>
+
+</div>

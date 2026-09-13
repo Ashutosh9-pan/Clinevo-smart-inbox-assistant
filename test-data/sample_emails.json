@@ -1,0 +1,72 @@
+[
+  {
+    "id": "EMAIL-001",
+    "from": "synthetic.reporter@example.com",
+    "subject": "Adverse event - Fictional Drug Alpha",
+    "attachment": "dataset_normal_safety_01.pdf",
+    "expectedPrimary": "SAFETY_REPORT"
+  },
+  {
+    "id": "EMAIL-002",
+    "from": "synthetic.reporter@example.com",
+    "subject": "Dizziness report",
+    "attachment": "dataset_normal_safety_02.pdf",
+    "expectedPrimary": "SAFETY_REPORT"
+  },
+  {
+    "id": "EMAIL-003",
+    "from": "synthetic.quality@example.com",
+    "subject": "Damaged carton complaint",
+    "attachment": "dataset_normal_quality_01.pdf",
+    "expectedPrimary": "QUALITY_COMPLAINT"
+  },
+  {
+    "id": "EMAIL-004",
+    "from": "synthetic.quality@example.com",
+    "subject": "Broken bottle cap",
+    "attachment": "dataset_normal_quality_02.pdf",
+    "expectedPrimary": "QUALITY_COMPLAINT"
+  },
+  {
+    "id": "EMAIL-005",
+    "from": "synthetic.mi@example.com",
+    "subject": "Dose and interaction questions",
+    "attachment": "dataset_normal_info_01.pdf",
+    "expectedPrimary": "INFO_REQUEST"
+  },
+  {
+    "id": "EMAIL-006",
+    "from": "synthetic.mi@example.com",
+    "subject": "Ingredients and food interaction questions",
+    "attachment": "dataset_normal_info_02.pdf",
+    "expectedPrimary": "INFO_REQUEST"
+  },
+  {
+    "id": "EMAIL-007",
+    "from": "synthetic.article@example.com",
+    "subject": "Published case report",
+    "attachment": "dataset_article_01_case_report.pdf",
+    "expectedPrimary": "SAFETY_REPORT"
+  },
+  {
+    "id": "EMAIL-008",
+    "from": "synthetic.article@example.com",
+    "subject": "Published clinical article",
+    "attachment": "dataset_article_02_multicolumn_style.pdf",
+    "expectedPrimary": "SAFETY_REPORT"
+  },
+  {
+    "id": "EMAIL-009",
+    "from": "synthetic.scan@example.com",
+    "subject": "Scanned safety report",
+    "attachment": "dataset_scanned_safety_01.pdf",
+    "expectedPrimary": "SAFETY_REPORT"
+  },
+  {
+    "id": "EMAIL-010",
+    "from": "synthetic.scan@example.com",
+    "subject": "Scanned quality complaint",
+    "attachment": "dataset_scanned_quality_01.pdf",
+    "expectedPrimary": "QUALITY_COMPLAINT"
+  }
+]

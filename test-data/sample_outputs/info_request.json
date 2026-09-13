@@ -1,0 +1,30 @@
+{
+  "document": "sample_info_request.pdf",
+  "classification": "INFO_REQUEST",
+  "confidence": 0.93,
+  "reason": "The document contains product-information questions about dosing, administration, or interactions.",
+  "reporter": {
+    "name": "Mr. Rahul Verma",
+    "role": "Pharmacist",
+    "country": "India",
+    "source": "PDF Page 1"
+  },
+  "product": {
+    "name": "Fictional Drug Zeta 10 mg",
+    "dose": "10 mg",
+    "source": "PDF Page 1"
+  },
+  "informationRequest": {
+    "questions": [
+      "What is the recommended dose of Fictional Drug Zeta 10 mg for an adult?",
+      "How should the product be taken?",
+      "Can it be taken with a fictional multivitamin?",
+      "Are there any known interaction considerations?"
+    ],
+    "topic": "Dosage, Administration, Interactions",
+    "source": "PDF Page 1"
+  },
+  "traceability": [
+    "PDF Page 1"
+  ]
+}
