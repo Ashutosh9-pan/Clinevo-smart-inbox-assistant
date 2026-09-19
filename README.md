@@ -2,6 +2,10 @@
 
 ### AI-Powered Healthcare Email & PDF Review Platform
 
+> **Stack:** Angular • Spring Boot • Python • AI/ML • OCR • NLP
+
+[📂 View Repository](https://github.com/Ashutosh9-pan/Clinevo-smart-inbox-assistant)
+
 An intelligent healthcare shared-inbox assistant designed to automate email intake, PDF processing, OCR-based extraction, document classification, structured information extraction, summarization, and reviewer validation.
 
 The platform helps healthcare teams identify and review:
