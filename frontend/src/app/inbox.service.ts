@@ -45,7 +45,7 @@ export interface InboxItem {
 })
 export class InboxService {
 
-  private apiUrl = 'http://localhost:8080/api/inbox';
+  private apiUrl = (location.port === '4200' ? 'http://localhost:8080' : '') + '/api/inbox';
 
   constructor(private http: HttpClient) {}
 

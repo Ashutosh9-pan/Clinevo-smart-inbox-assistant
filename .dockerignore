@@ -1,0 +1,7 @@
+**/node_modules
+**/.angular
+**/target
+**/dist
+backend/data
+.git
+.env

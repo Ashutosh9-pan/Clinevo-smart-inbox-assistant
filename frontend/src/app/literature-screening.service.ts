@@ -27,7 +27,7 @@ export interface LiteratureScreenResult {
 })
 export class LiteratureScreeningService {
 
-  private apiUrl = 'http://localhost:8080/api/literature';
+  private apiUrl = (location.port === '4200' ? 'http://localhost:8080' : '') + '/api/literature';
 
   constructor(private http: HttpClient) {}
 

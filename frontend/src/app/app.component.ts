@@ -865,7 +865,7 @@ export class AppComponent implements OnInit {
 
       const response =
         await fetch(
-          'http://localhost:8080/api/batch/process-pdfs',
+          (location.port === '4200' ? 'http://localhost:8080' : '') + '/api/batch/process-pdfs',
           {
             method: 'POST',
             body: formData

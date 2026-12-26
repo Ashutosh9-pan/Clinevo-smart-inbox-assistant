@@ -25,7 +25,9 @@ import java.util.Map;
 public class PdfTextExtractorService {
 
     private static final String TESSERACT_PATH =
-            "C:\\Program Files\\Tesseract-OCR\\tesseract.exe";
+            System.getenv().getOrDefault(
+                    "TESSERACT_PATH",
+                    "C:\\Program Files\\Tesseract-OCR\\tesseract.exe");
 
     private static final String OCR_LANGUAGE =
             "hin+eng";

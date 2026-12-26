@@ -1,0 +1,5 @@
+services:
+  - type: web
+    name: clinevo-smart-inbox
+    runtime: docker
+    plan: free
