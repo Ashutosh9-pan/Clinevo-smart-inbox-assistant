@@ -4,7 +4,7 @@
 
 <div align="center">
 
-[![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Open_App-2563eb?style=for-the-badge)](https://clinevo-smart-inbox-assistant-1.onrender.com/)
+[![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Open_App-2563eb?style=for-the-badge)](https://clinevo-smart-inbox-assistant-1.onrender.com).
 
 ![Angular](https://img.shields.io/badge/Angular-DD0031?logo=angular&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?logo=springboot&logoColor=white)
