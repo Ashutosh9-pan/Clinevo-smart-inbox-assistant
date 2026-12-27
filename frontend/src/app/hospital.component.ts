@@ -1,7 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { ChangeDetectorRef, Component, Input, inject } from '@angular/core';
-
+import { Component, Input, OnChanges, inject } from '@angular/core';
 import { HospitalStore } from './hospital-item.component';
 
 @Component({
@@ -10,41 +8,31 @@ import { HospitalStore } from './hospital-item.component';
   imports: [CommonModule],
   template: `
   <section class="card hero">
-    <h2>🏥 Hospital Tools</h2>
-    <p class="muted">Demo only, use fake data. Verify every result with a doctor.</p>
-    <textarea #t rows="6" placeholder="Paste email or report text here"></textarea>
-    <div class="row">
-      <button class="primary" (click)="send(undefined, t.value)" [disabled]="busy">{{ busy ? 'Checking…' : 'Analyze text' }}</button>
-      <label class="upload">+ Upload PDF<input type="file" accept=".pdf" #f hidden [disabled]="busy" (change)="send(f.files?.[0]); f.value=''"></label>
-    </div>
-    <p class="bad" *ngIf="error">{{ error }}</p>
+    <h2>🏥 Hospital Dashboard</h2>
+    <p class="muted">Fills itself from the {{ items.length }} Inbox item(s). Checked: {{ rows.length }}. Demo only, verify with a doctor.</p>
   </section>
 
-  <div class="grid" *ngIf="r">
-    <section class="card">
-      <h3>🏷️ Department</h3>
-      <span class="chip" *ngFor="let d of r.departments">{{ d }}</span>
-    </section>
-    <section class="card">
-      <h3>🧪 Lab values</h3>
-      <p class="muted" *ngIf="!r.labs.length">No supported lab value could be read. This does not mean the report is normal.</p>
-      <p class="line" *ngFor="let l of r.labs" [class.bad]="l.status !== 'NOT FLAGGED'">
-        {{ l.test }}: {{ l.value }} {{ l.unit }} <span *ngIf="l.range">(range {{ l.range }})</span> — <b>{{ l.status }}</b>
-      </p>
-    </section>
-    <section class="card" *ngIf="r.claim">
-      <h3>🛡️ Insurance / TPA checklist</h3>
-      <p class="line" *ngFor="let c of r.claim | keyvalue">{{ c.value ? '✅' : '❌' }} {{ c.key }}</p>
-    </section>
-    <section class="card" *ngIf="r.discharge">
-      <h3>📋 Discharge summary</h3>
-      <p class="line">Diagnosis: <b>{{ r.discharge.diagnosis || 'Not found' }}</b></p>
-      <p class="line">Medicines (first line only): <b>{{ r.discharge.medicines || 'Not found' }}</b></p>
-      <p class="line">Follow-up: <b>{{ r.discharge.followUp || 'Not found' }}</b></p>
-    </section>
-  </div>
-
   <div class="grid">
+    <section class="card">
+      <h3>🧪 Lab alerts</h3>
+      <p class="muted" *ngIf="!alerts.length">No alert found. This does not mean reports are normal.</p>
+      <p class="line bad" *ngFor="let a of alerts">{{ a.who }} · {{ a.test }} {{ a.value }} {{ a.unit }} — <b>{{ a.status }}</b></p>
+    </section>
+    <section class="card">
+      <h3>🏷️ Department wise</h3>
+      <p class="muted" *ngIf="!departments.length">No items yet.</p>
+      <p class="line" *ngFor="let d of departments"><b>{{ d.name }} ({{ d.who.length }})</b><br>{{ d.who.join(', ') }}</p>
+    </section>
+    <section class="card">
+      <h3>🛡️ Incomplete claims</h3>
+      <p class="muted" *ngIf="!claims.length">No incomplete claim found.</p>
+      <p class="line" *ngFor="let c of claims">{{ c.who }} · missing: {{ c.missing }}</p>
+    </section>
+    <section class="card">
+      <h3>📋 Discharge summaries</h3>
+      <p class="muted" *ngIf="!discharges.length">None yet.</p>
+      <p class="line" *ngFor="let d of discharges">{{ d.who }} · {{ d.diagnosis || 'diagnosis not found' }} · {{ d.medicines || 'medicines not found' }}</p>
+    </section>
     <section class="card">
       <h3>📅 Appointment requests</h3>
       <div class="row form">
@@ -82,18 +70,43 @@ import { HospitalStore } from './hospital-item.component';
   .x{float:right;border:0;background:none;color:#64748b;cursor:pointer}
   .bad{color:#b91c1c}.line.bad{background:#fef2f2;font-weight:600}`]
 })
-export class HospitalComponent {
+export class HospitalComponent implements OnChanges {
   @Input() items: any[] = [];
   private store = inject(HospitalStore);
-  private http = inject(HttpClient);
-  private cdr = inject(ChangeDetectorRef);
-  private url = (location.port === '4200' ? 'http://localhost:8080' : '') + '/api/hospital';
-  r: any = null;
-  busy = false;
-  error = '';
   today = new Date().toLocaleDateString('en-CA');
   appointments: any[] = this.load('appointments');
   followUps: any[] = this.load('followUps');
+
+  ngOnChanges() { this.items.forEach(i => this.store.check(i)); }
+
+  // Inbox items that have been checked, each with a readable name.
+  get rows() {
+    return this.items
+      .map(i => ({ r: this.store.results()[i.id], i }))
+      .filter(x => x.r && !x.r.failed)
+      .map(x => ({ r: x.r, who: x.r.patient || x.i.attachmentName || x.i.subject }));
+  }
+
+  get alerts() {
+    return this.rows.flatMap(x => x.r.labs.filter((l: any) => l.status !== 'NOT FLAGGED').map((l: any) => ({ ...l, who: x.who })))
+      .sort((a: any, b: any) => (a.status === 'CRITICAL' ? 0 : 1) - (b.status === 'CRITICAL' ? 0 : 1));
+  }
+
+  get departments() {
+    const map = new Map<string, string[]>();
+    this.rows.forEach(x => x.r.departments.forEach((d: string) => map.set(d, [...(map.get(d) || []), x.who])));
+    return [...map].map(([name, who]) => ({ name, who }));
+  }
+
+  get claims() {
+    return this.rows.filter(x => x.r.claim)
+      .map(x => ({ who: x.who, missing: Object.keys(x.r.claim).filter(k => !x.r.claim[k]).join(', ') }))
+      .filter(c => c.missing);
+  }
+
+  get discharges() {
+    return this.rows.filter(x => x.r.discharge).map(x => ({ ...x.r.discharge, who: x.who }));
+  }
 
   private merge(manual: any[], key: 'appointment' | 'followUp') {
     const found = this.items.map(i => this.store.results()[i.id]?.[key]).filter(Boolean);
@@ -105,7 +118,6 @@ export class HospitalComponent {
   get allFollowUps() { return this.merge(this.followUps, 'followUp').sort((a, b) => a.date.localeCompare(b.date)); }
 
   addAppointment(patient: HTMLInputElement, doctor: HTMLInputElement, date: HTMLInputElement) {
-    this.error = '';
     if (!patient.value.trim() || !doctor.value.trim() || !date.value) { alert('Fill patient, doctor and date.'); return; }
     this.appointments = this.save('appointments', this.appointments,
       { patient: patient.value.trim(), doctor: doctor.value.trim(), date: date.value });
@@ -121,23 +133,6 @@ export class HospitalComponent {
   remove(key: 'appointments' | 'followUps', item: any) {
     this[key] = this[key].filter(x => x !== item);
     try { localStorage.setItem(key, JSON.stringify(this[key])); } catch {}
-  }
-
-  send(file?: File, text = '') {
-    if (!file && !text.trim()) return;
-    const data = new FormData();
-    if (file) data.append('file', file); else data.append('text', text);
-    this.busy = true; this.error = ''; this.r = null;
-    this.http.post<any>(this.url, data).subscribe({
-      next: r => {
-        this.r = r; this.busy = false;
-        if (r.appointment) this.appointments = this.save('appointments', this.appointments, r.appointment);
-        if (r.followUp) this.followUps = this.save('followUps', this.followUps, r.followUp)
-          .sort((a, b) => a.date.localeCompare(b.date));
-        this.cdr.detectChanges();
-      },
-      error: () => { this.busy = false; this.error = 'Could not analyze. Please try again.'; this.cdr.detectChanges(); }
-    });
   }
 
   clear() {
