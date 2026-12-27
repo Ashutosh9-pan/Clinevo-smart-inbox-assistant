@@ -33,4 +33,13 @@ public class HospitalController {
                 .retrieve()
                 .body(Map.class);
     }
+
+    @PostMapping("/api/ai")
+    public Object draft(@RequestParam String text) {
+        return ai.post().uri("/ai")
+                .header("Content-Type", "application/json")
+                .body(Map.of("text", text))
+                .retrieve()
+                .body(Map.class);
+    }
 }

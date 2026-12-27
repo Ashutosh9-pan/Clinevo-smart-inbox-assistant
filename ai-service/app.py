@@ -1,6 +1,7 @@
 from flask import Flask, jsonify, request
 import re
 from hospital import analyze
+from ai import draft
 
 app = Flask(__name__)
 
@@ -2553,6 +2554,11 @@ def extract_facts():
 # =========================================================
 # Application Entry Point
 # =========================================================
+@app.route("/ai", methods=["POST"])
+def ai_draft():
+    return jsonify(draft((request.get_json(silent=True) or {}).get("text", "")))
+
+
 @app.route("/hospital", methods=["POST"])
 def hospital():
     return jsonify(analyze((request.get_json(silent=True) or {}).get("text", "")))
