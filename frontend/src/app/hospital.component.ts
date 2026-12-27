@@ -47,16 +47,26 @@ import { HospitalStore } from './hospital-item.component';
   <div class="grid">
     <section class="card">
       <h3>📅 Appointment requests</h3>
+      <div class="row form">
+        <input #ap placeholder="Patient name"><input #ad placeholder="Doctor name"><input #at type="date" [min]="today">
+        <button type="button" class="primary" (click)="addAppointment(ap, ad, at)">Add appointment</button>
+      </div>
       <p class="muted" *ngIf="!allAppointments.length">No appointments yet.</p>
-      <p class="line" *ngFor="let a of allAppointments">{{ a.patient || 'Unknown' }} · {{ a.doctor || 'Doctor not stated' }} · {{ a.date || 'Date not stated' }}</p>
+      <p class="line" *ngFor="let a of allAppointments">{{ a.patient || 'Unknown' }} · {{ a.doctor || 'Doctor not stated' }} · {{ a.date || 'Date not stated' }}
+        <button type="button" class="x" *ngIf="appointments.includes(a)" (click)="remove('appointments', a)">✕</button></p>
     </section>
     <section class="card">
       <h3>⏰ Follow-up reminders</h3>
+      <div class="row form">
+        <input #fp placeholder="Patient name"><input #fd type="date">
+        <button type="button" class="primary" (click)="addReminder(fp, fd)">Add reminder</button>
+      </div>
       <p class="muted" *ngIf="!allFollowUps.length">No reminders yet.</p>
-      <p class="line" *ngFor="let x of allFollowUps" [class.bad]="x.date <= today">{{ x.date }} · {{ x.patient || 'Unknown' }} <b *ngIf="x.date <= today">DUE</b></p>
+      <p class="line" *ngFor="let x of allFollowUps" [class.bad]="x.date <= today">{{ x.date }} · {{ x.patient || 'Unknown' }} <b *ngIf="x.date <= today">DUE</b>
+        <button type="button" class="x" *ngIf="followUps.includes(x)" (click)="remove('followUps', x)">✕</button></p>
     </section>
   </div>
-  <button class="upload" (click)="clear()">Clear pasted entries</button>`,
+  <button class="upload" (click)="clear()">Clear my entries</button>`,
   styles: [`
   .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;box-shadow:0 6px 20px rgba(15,23,42,.05);color:#1e293b}
   .hero{border-left:4px solid #4f46e5;margin-bottom:18px}
@@ -68,6 +78,8 @@ import { HospitalStore } from './hospital-item.component';
   .primary{border:0;background:#2563eb;color:#fff}.upload{border:1px solid #cbd5e1;background:#fff;color:#2563eb}
   .chip{display:inline-block;margin:0 8px 8px 0;padding:6px 14px;border-radius:999px;background:#eef2ff;color:#4338ca;font-weight:700}
   .line{margin:0 0 8px;padding:10px 12px;border-radius:10px;background:#f8fafc}
+  .form{margin:0 0 12px}.form input{flex:1;min-width:130px;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
+  .x{float:right;border:0;background:none;color:#64748b;cursor:pointer}
   .bad{color:#b91c1c}.line.bad{background:#fef2f2;font-weight:600}`]
 })
 export class HospitalComponent {
@@ -91,6 +103,25 @@ export class HospitalComponent {
   get allAppointments() { return this.merge(this.appointments, 'appointment'); }
 
   get allFollowUps() { return this.merge(this.followUps, 'followUp').sort((a, b) => a.date.localeCompare(b.date)); }
+
+  addAppointment(patient: HTMLInputElement, doctor: HTMLInputElement, date: HTMLInputElement) {
+    this.error = '';
+    if (!patient.value.trim() || !doctor.value.trim() || !date.value) { alert('Fill patient, doctor and date.'); return; }
+    this.appointments = this.save('appointments', this.appointments,
+      { patient: patient.value.trim(), doctor: doctor.value.trim(), date: date.value });
+    patient.value = doctor.value = date.value = '';
+  }
+
+  addReminder(patient: HTMLInputElement, date: HTMLInputElement) {
+    if (!patient.value.trim() || !date.value) { alert('Fill patient and date.'); return; }
+    this.followUps = this.save('followUps', this.followUps, { patient: patient.value.trim(), date: date.value });
+    patient.value = date.value = '';
+  }
+
+  remove(key: 'appointments' | 'followUps', item: any) {
+    this[key] = this[key].filter(x => x !== item);
+    try { localStorage.setItem(key, JSON.stringify(this[key])); } catch {}
+  }
 
   send(file?: File, text = '') {
     if (!file && !text.trim()) return;
