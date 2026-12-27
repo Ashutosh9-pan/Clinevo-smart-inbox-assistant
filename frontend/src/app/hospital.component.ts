@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, inject } from '@angular/core';
+
+import { HospitalStore } from './hospital-item.component';
 
 @Component({
   selector: 'app-hospital',
@@ -45,16 +47,16 @@ import { ChangeDetectorRef, Component, inject } from '@angular/core';
   <div class="grid">
     <section class="card">
       <h3>📅 Appointment requests</h3>
-      <p class="muted" *ngIf="!appointments.length">No appointments yet.</p>
-      <p class="line" *ngFor="let a of appointments">{{ a.patient || 'Unknown' }} · {{ a.doctor || 'Doctor not stated' }} · {{ a.date || 'Date not stated' }}</p>
+      <p class="muted" *ngIf="!allAppointments.length">No appointments yet.</p>
+      <p class="line" *ngFor="let a of allAppointments">{{ a.patient || 'Unknown' }} · {{ a.doctor || 'Doctor not stated' }} · {{ a.date || 'Date not stated' }}</p>
     </section>
     <section class="card">
       <h3>⏰ Follow-up reminders</h3>
-      <p class="muted" *ngIf="!followUps.length">No reminders yet.</p>
-      <p class="line" *ngFor="let x of followUps" [class.bad]="x.date <= today">{{ x.date }} · {{ x.patient || 'Unknown' }} <b *ngIf="x.date <= today">DUE</b></p>
+      <p class="muted" *ngIf="!allFollowUps.length">No reminders yet.</p>
+      <p class="line" *ngFor="let x of allFollowUps" [class.bad]="x.date <= today">{{ x.date }} · {{ x.patient || 'Unknown' }} <b *ngIf="x.date <= today">DUE</b></p>
     </section>
   </div>
-  <button class="upload" (click)="clear()">Clear lists</button>`,
+  <button class="upload" (click)="clear()">Clear pasted entries</button>`,
   styles: [`
   .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;box-shadow:0 6px 20px rgba(15,23,42,.05);color:#1e293b}
   .hero{border-left:4px solid #4f46e5;margin-bottom:18px}
@@ -69,6 +71,8 @@ import { ChangeDetectorRef, Component, inject } from '@angular/core';
   .bad{color:#b91c1c}.line.bad{background:#fef2f2;font-weight:600}`]
 })
 export class HospitalComponent {
+  @Input() items: any[] = [];
+  private store = inject(HospitalStore);
   private http = inject(HttpClient);
   private cdr = inject(ChangeDetectorRef);
   private url = (location.port === '4200' ? 'http://localhost:8080' : '') + '/api/hospital';
@@ -78,6 +82,15 @@ export class HospitalComponent {
   today = new Date().toLocaleDateString('en-CA');
   appointments: any[] = this.load('appointments');
   followUps: any[] = this.load('followUps');
+
+  private merge(manual: any[], key: 'appointment' | 'followUp') {
+    const found = this.items.map(i => this.store.results()[i.id]?.[key]).filter(Boolean);
+    return [...new Map([...manual, ...found].map(x => [JSON.stringify(x), x])).values()];
+  }
+
+  get allAppointments() { return this.merge(this.appointments, 'appointment'); }
+
+  get allFollowUps() { return this.merge(this.followUps, 'followUp').sort((a, b) => a.date.localeCompare(b.date)); }
 
   send(file?: File, text = '') {
     if (!file && !text.trim()) return;

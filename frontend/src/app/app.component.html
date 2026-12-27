@@ -1094,6 +1094,8 @@
       class="inbox-card"
       [class.item-selected]="isItemSelected(item.id)">
 
+        <app-hospital-item [item]="item"></app-hospital-item>
+
 
       <!-- =================================================
            CARD HEADER
@@ -1596,7 +1598,7 @@
 
 
     </div>
-    <app-hospital [hidden]="tab !== 'hospital'"></app-hospital>
+    <app-hospital [items]="inboxItems" [hidden]="tab !== 'hospital'"></app-hospital>
 
   </main>
 

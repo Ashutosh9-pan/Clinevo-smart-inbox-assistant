@@ -10,6 +10,7 @@ import {
 } from './inbox.service';
 
 import { HospitalComponent } from './hospital.component';
+import { HospitalItemComponent } from './hospital-item.component';
 
 @Component({
   selector: 'app-root',
@@ -17,7 +18,8 @@ import { HospitalComponent } from './hospital.component';
   imports: [
     CommonModule,
     FormsModule,
-    HospitalComponent
+    HospitalComponent,
+    HospitalItemComponent
   ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.css']
