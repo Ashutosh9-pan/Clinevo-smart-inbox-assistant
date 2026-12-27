@@ -9,12 +9,15 @@ import {
   AuditLog
 } from './inbox.service';
 
+import { HospitalComponent } from './hospital.component';
+
 @Component({
   selector: 'app-root',
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule
+    FormsModule,
+    HospitalComponent
   ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.css']

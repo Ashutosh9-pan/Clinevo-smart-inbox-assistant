@@ -1,5 +1,6 @@
 from flask import Flask, jsonify, request
 import re
+from hospital import analyze
 
 app = Flask(__name__)
 
@@ -2552,6 +2553,11 @@ def extract_facts():
 # =========================================================
 # Application Entry Point
 # =========================================================
+@app.route("/hospital", methods=["POST"])
+def hospital():
+    return jsonify(analyze((request.get_json(silent=True) or {}).get("text", "")))
+
+
 if __name__ == "__main__":
     app.run(
         host="0.0.0.0",
