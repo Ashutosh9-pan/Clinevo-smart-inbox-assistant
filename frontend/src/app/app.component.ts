@@ -24,6 +24,8 @@ import { HospitalComponent } from './hospital.component';
 })
 export class AppComponent implements OnInit {
 
+  tab = 'inbox';
+
   inboxItems: InboxItem[] = [];
 
   auditLogs: { [itemId: number]: AuditLog[] } = {};

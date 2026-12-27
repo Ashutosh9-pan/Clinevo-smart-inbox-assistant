@@ -31,6 +31,12 @@
        ===================================================== -->
   <main class="dashboard">
 
+    <nav class="tabs">
+      <button type="button" [class.active]="tab === 'inbox'" (click)="tab = 'inbox'">📥 Inbox</button>
+      <button type="button" [class.active]="tab === 'hospital'" (click)="tab = 'hospital'">🏥 Hospital Tools</button>
+    </nav>
+    <div [hidden]="tab !== 'inbox'">
+
     <!-- ERROR -->
     <div
       *ngIf="error"
@@ -1589,7 +1595,8 @@
     </div>
 
 
-    <app-hospital></app-hospital>
+    </div>
+    <app-hospital [hidden]="tab !== 'hospital'"></app-hospital>
 
   </main>
 

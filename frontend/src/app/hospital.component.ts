@@ -7,37 +7,66 @@ import { ChangeDetectorRef, Component, inject } from '@angular/core';
   standalone: true,
   imports: [CommonModule],
   template: `
-  <section class="box">
+  <section class="card hero">
     <h2>🏥 Hospital Tools</h2>
-    <p>Demo only, use fake data. Verify every result with a doctor.</p>
-    <input type="file" accept=".pdf" #f (change)="send(f.files?.[0]); f.value=''">
-    <textarea #t rows="4" placeholder="Or paste email text"></textarea>
-    <button (click)="send(undefined, t.value)" [disabled]="busy">{{ busy ? 'Checking…' : 'Analyze text' }}</button>
-    <p class="bad" *ngIf="error">{{ error }}</p>
-
-    <div *ngIf="r">
-      <h3>Department: {{ r.departments.join(', ') }}</h3>
-      <h3>Lab values</h3>
-      <p *ngIf="!r.labs.length">No supported lab value could be read. This does not mean the report is normal.</p>
-      <p *ngFor="let l of r.labs" [class.bad]="l.status !== 'NOT FLAGGED'">
-        {{ l.test }}: {{ l.value }} {{ l.unit }} <span *ngIf="l.range">(report range {{ l.range }})</span> — <b>{{ l.status }}</b>
-      </p>
-      <div *ngIf="r.claim"><h3>Insurance / TPA checklist</h3>
-        <p *ngFor="let c of r.claim | keyvalue">{{ c.value ? '✅' : '❌' }} {{ c.key }}</p></div>
-      <div *ngIf="r.discharge"><h3>Discharge summary</h3>
-        <p>Diagnosis: {{ r.discharge.diagnosis || 'Not found' }}</p>
-        <p>Medicines (first line only): {{ r.discharge.medicines || 'Not found' }}</p>
-        <p>Follow-up: {{ r.discharge.followUp || 'Not found' }}</p></div>
+    <p class="muted">Demo only, use fake data. Verify every result with a doctor.</p>
+    <textarea #t rows="6" placeholder="Paste email or report text here"></textarea>
+    <div class="row">
+      <button class="primary" (click)="send(undefined, t.value)" [disabled]="busy">{{ busy ? 'Checking…' : 'Analyze text' }}</button>
+      <label class="upload">+ Upload PDF<input type="file" accept=".pdf" #f hidden [disabled]="busy" (change)="send(f.files?.[0]); f.value=''"></label>
     </div>
+    <p class="bad" *ngIf="error">{{ error }}</p>
+  </section>
 
-    <h3>Appointment requests</h3>
-    <p *ngFor="let a of appointments">{{ a.patient || 'Unknown' }} · {{ a.doctor || 'Doctor not stated' }} · {{ a.date || 'Date not stated' }}</p>
-    <h3>Follow-up reminders</h3>
-    <p *ngFor="let x of followUps" [class.bad]="x.date <= today">{{ x.date }} · {{ x.patient || 'Unknown' }} <b *ngIf="x.date <= today">DUE</b></p>
-    <button (click)="clear()">Clear lists</button>
-  </section>`,
-  styles: [`.box{margin:24px 0;padding:20px;border:1px solid #dbe3f0;border-radius:14px;background:#fff;color:#1e293b}
-  textarea{display:block;width:100%;margin:10px 0}.bad{color:#b91c1c;font-weight:600}`]
+  <div class="grid" *ngIf="r">
+    <section class="card">
+      <h3>🏷️ Department</h3>
+      <span class="chip" *ngFor="let d of r.departments">{{ d }}</span>
+    </section>
+    <section class="card">
+      <h3>🧪 Lab values</h3>
+      <p class="muted" *ngIf="!r.labs.length">No supported lab value could be read. This does not mean the report is normal.</p>
+      <p class="line" *ngFor="let l of r.labs" [class.bad]="l.status !== 'NOT FLAGGED'">
+        {{ l.test }}: {{ l.value }} {{ l.unit }} <span *ngIf="l.range">(range {{ l.range }})</span> — <b>{{ l.status }}</b>
+      </p>
+    </section>
+    <section class="card" *ngIf="r.claim">
+      <h3>🛡️ Insurance / TPA checklist</h3>
+      <p class="line" *ngFor="let c of r.claim | keyvalue">{{ c.value ? '✅' : '❌' }} {{ c.key }}</p>
+    </section>
+    <section class="card" *ngIf="r.discharge">
+      <h3>📋 Discharge summary</h3>
+      <p class="line">Diagnosis: <b>{{ r.discharge.diagnosis || 'Not found' }}</b></p>
+      <p class="line">Medicines (first line only): <b>{{ r.discharge.medicines || 'Not found' }}</b></p>
+      <p class="line">Follow-up: <b>{{ r.discharge.followUp || 'Not found' }}</b></p>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h3>📅 Appointment requests</h3>
+      <p class="muted" *ngIf="!appointments.length">No appointments yet.</p>
+      <p class="line" *ngFor="let a of appointments">{{ a.patient || 'Unknown' }} · {{ a.doctor || 'Doctor not stated' }} · {{ a.date || 'Date not stated' }}</p>
+    </section>
+    <section class="card">
+      <h3>⏰ Follow-up reminders</h3>
+      <p class="muted" *ngIf="!followUps.length">No reminders yet.</p>
+      <p class="line" *ngFor="let x of followUps" [class.bad]="x.date <= today">{{ x.date }} · {{ x.patient || 'Unknown' }} <b *ngIf="x.date <= today">DUE</b></p>
+    </section>
+  </div>
+  <button class="upload" (click)="clear()">Clear lists</button>`,
+  styles: [`
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;box-shadow:0 6px 20px rgba(15,23,42,.05);color:#1e293b}
+  .hero{border-left:4px solid #4f46e5;margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px;margin-bottom:18px}
+  h2,h3{margin:0 0 10px}.muted{color:#64748b}
+  textarea{box-sizing:border-box;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
+  .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .primary,.upload{padding:11px 18px;border-radius:10px;font-weight:700;cursor:pointer}
+  .primary{border:0;background:#2563eb;color:#fff}.upload{border:1px solid #cbd5e1;background:#fff;color:#2563eb}
+  .chip{display:inline-block;margin:0 8px 8px 0;padding:6px 14px;border-radius:999px;background:#eef2ff;color:#4338ca;font-weight:700}
+  .line{margin:0 0 8px;padding:10px 12px;border-radius:10px;background:#f8fafc}
+  .bad{color:#b91c1c}.line.bad{background:#fef2f2;font-weight:600}`]
 })
 export class HospitalComponent {
   private http = inject(HttpClient);
