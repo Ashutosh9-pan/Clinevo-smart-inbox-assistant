@@ -2,9 +2,27 @@
 
 ### AI-Powered Healthcare Email & PDF Review Platform
 
-> **Stack:** Angular • Spring Boot • Python • AI/ML • OCR • NLP
+<div align="center">
 
-[📂 View Repository](https://github.com/Ashutosh9-pan/Clinevo-smart-inbox-assistant)
+[![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Open_App-2563eb?style=for-the-badge)](https://clinevo-smart-inbox-assistant-1.onrender.com/)
+
+![Angular](https://img.shields.io/badge/Angular-DD0031?logo=angular&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?logo=springboot&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![OCR](https://img.shields.io/badge/OCR-Tesseract-4B5563)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+
+[Highlights](#-project-highlights) • [Architecture](#️-system-architecture) • [Local Setup](#️-local-setup) • [Author](#-author)
+
+</div>
+
+> **Stack:** Angular • Spring Boot • Python • AI/ML • OCR • NLP
+>
+> 📂 [View Repository](https://github.com/Ashutosh9-pan/Clinevo-smart-inbox-assistant)
+
+> 🌐 **Live Demo:** https://clinevo-smart-inbox-assistant-1.onrender.com/
+>
+> ⏳ Free server: first load may take a minute or more. Demo is public, so upload synthetic data only.
 
 An intelligent healthcare shared-inbox assistant designed to automate email intake, PDF processing, OCR-based extraction, document classification, structured information extraction, summarization, and reviewer validation.
 
