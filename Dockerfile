@@ -12,6 +12,7 @@ WORKDIR /src
 COPY backend/pom.xml ./
 COPY backend/src ./src
 COPY --from=web /web/dist/frontend/browser/ ./src/main/resources/static/
+RUN mkdir -p /root/.m2 && echo '<settings><mirrors><mirror><id>google</id><mirrorOf>central</mirrorOf><url>https://maven-central.storage-download.googleapis.com/maven2/</url></mirror></mirrors></settings>' > /root/.m2/settings.xml
 RUN mvn -q -DskipTests package
 
 # 3) Runtime: Java + Python AI service + Tesseract OCR
