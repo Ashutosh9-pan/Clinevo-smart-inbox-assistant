@@ -39,6 +39,7 @@ export class TimelineComponent {
   private http = inject(HttpClient);
   name = signal('');
   tasks = signal<any[]>([]);
+  booked = signal<any[]>([]);
   error = signal('');
 
   search(value: string) {
@@ -46,6 +47,10 @@ export class TimelineComponent {
     this.error.set('');
     this.items.forEach(i => this.store.check(i));
     const url = (location.port === '4200' ? 'http://localhost:8080' : '') + '/api/tasks';
+    this.http.get<any[]>(url.replace('tasks', 'appointments')).subscribe({
+      next: list => this.booked.set(list),
+      error: () => this.error.set('Appointments could not be loaded, so the timeline may be incomplete.')
+    });
     this.http.get<any[]>(url).subscribe({
       next: list => this.tasks.set(list),
       error: () => this.error.set('Tasks could not be loaded, so the timeline may be incomplete.')
@@ -78,6 +83,9 @@ export class TimelineComponent {
     }
     for (const f of this.saved('followUps')) {
       if (this.matches(f.patient)) out.push({ date: f.date, icon: '⏰', text: 'Follow-up due' });
+    }
+    for (const a of this.booked()) {
+      if (this.matches(a.patient)) out.push({ date: a.visitDate, icon: '📅', text: `Booked: ${a.doctor} at ${a.slot}` });
     }
     for (const t of this.tasks()) {
       if (this.matches(t.title) || found.has(t.title)) {

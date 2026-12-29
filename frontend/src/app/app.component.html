@@ -38,6 +38,7 @@
       <button type="button" [class.active]="tab === 'hospital'" (click)="tab = 'hospital'">🏥 Hospital Tools</button>
       <button type="button" [class.active]="tab === 'tasks'" (click)="tab = 'tasks'">✅ Tasks</button>
       <button type="button" [class.active]="tab === 'timeline'" (click)="tab = 'timeline'">🧑‍⚕️ Timeline</button>
+      <button type="button" [class.active]="tab === 'booking'" (click)="tab = 'booking'">📅 Booking</button>
     </nav>
     <div [hidden]="tab !== 'inbox'">
 
@@ -1604,6 +1605,7 @@
     </div>
     <app-tasks [items]="inboxItems" [hidden]="tab !== 'tasks'"></app-tasks>
     <app-timeline [items]="inboxItems" [hidden]="tab !== 'timeline'"></app-timeline>
+    <app-booking [hidden]="tab !== 'booking'"></app-booking>
     <app-hospital [items]="inboxItems" [hidden]="tab !== 'hospital'"></app-hospital>
 
   </main>

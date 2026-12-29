@@ -34,11 +34,7 @@ import { HospitalStore } from './hospital-item.component';
       <p class="line" *ngFor="let d of discharges">{{ d.who }} · {{ d.diagnosis || 'diagnosis not found' }} · {{ d.medicines || 'medicines not found' }}</p>
     </section>
     <section class="card">
-      <h3>📅 Appointment requests</h3>
-      <div class="row form">
-        <input #ap placeholder="Patient name"><input #ad placeholder="Doctor name"><input #at type="date" [min]="today">
-        <button type="button" class="primary" (click)="addAppointment(ap, ad, at)">Add appointment</button>
-      </div>
+      <h3>📅 Requests from mail</h3>
       <p class="muted" *ngIf="!allAppointments.length">No appointments yet.</p>
       <p class="line" *ngFor="let a of allAppointments">{{ a.patient || 'Unknown' }} · {{ a.doctor || 'Doctor not stated' }} · {{ a.date || 'Date not stated' }}
         <button type="button" class="x" *ngIf="appointments.includes(a)" (click)="remove('appointments', a)">✕</button></p>
