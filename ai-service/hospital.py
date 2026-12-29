@@ -42,7 +42,7 @@ def first(pattern, text):
 def labs(text):
     out = []
     for name, (pat, unit, low, high) in LABS.items():
-        rx = rf"\b{pat}\b\s*[:\-]?\s*([\d,]+(?:\.\d+)?)\s*({unit})(?:\s*[\(\[]?\s*(?:ref\w*\s*:?\s*)?(\d+(?:\.\d+)?)\s*(?:-|–|to)\s*(\d+(?:\.\d+)?))?"
+        rx = rf"\b{pat}\b\s*[:\-]?\s*([\d,]+(?:\.\d+)?)\s*({unit})(?:[ \t]*[\(\[]?[ \t]*(?:ref\w*[ \t]*:?[ \t]*)?(\d+(?:\.\d+)?)[ \t]*(?:-|–|to)[ \t]*(\d+(?:\.\d+)?)(?![\d.]|[-/]\d))?"
         for m in re.finditer(rx, text, re.I):
             value = float(m.group(1).replace(",", ""))
             ref_low, ref_high = m.group(3), m.group(4)
