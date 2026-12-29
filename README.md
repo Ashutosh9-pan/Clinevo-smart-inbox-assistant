@@ -233,6 +233,24 @@ Depending on the document category, the system can extract relevant information 
 
 ---
 
+## 🏥 Hospital Workflow Features
+
+- **Login and roles:** `admin`, `doctor` and `reception` accounts. Only `admin` can delete or cancel.
+- **Task assignment:** assign a case with a due date and track Pending, In Progress and Done.
+- **Patient timeline:** search a patient name to see related records, tasks and appointments.
+- **Appointment booking:** pick a doctor, date and slot. A slot cannot be booked twice.
+- **Email reply:** after review, `admin` or `doctor` can send a reply. Each sent email is added to the audit log.
+
+Set these environment variables (a login exists only if its password is set):
+
+| Variable | Use |
+|---|---|
+| `ADMIN_PASSWORD`, `DOCTOR_PASSWORD`, `RECEPTION_PASSWORD` | Logins |
+| `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | PostgreSQL (H2 is used if not set) |
+| `BREVO_API_KEY`, `MAIL_FROM` | Email replies through the Brevo API (verified sender) |
+
+---
+
 ## 👨‍⚕️ Reviewer-in-the-Loop Workflow
 
 The application is designed to assist human reviewers and does not replace qualified human judgment.

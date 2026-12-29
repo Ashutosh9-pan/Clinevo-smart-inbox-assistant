@@ -14,6 +14,7 @@ import { HospitalItemComponent } from './hospital-item.component';
 import { TasksComponent } from './tasks.component';
 import { TimelineComponent } from './timeline.component';
 import { BookingComponent } from './booking.component';
+import { ReplyComponent } from './reply.component';
 
 @Component({
   selector: 'app-root',
@@ -25,7 +26,8 @@ import { BookingComponent } from './booking.component';
     HospitalItemComponent,
     TasksComponent,
     TimelineComponent,
-    BookingComponent
+    BookingComponent,
+    ReplyComponent
   ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.css']
