@@ -11,6 +11,7 @@ import {
 
 import { HospitalComponent } from './hospital.component';
 import { HospitalItemComponent } from './hospital-item.component';
+import { TasksComponent } from './tasks.component';
 
 @Component({
   selector: 'app-root',
@@ -19,7 +20,8 @@ import { HospitalItemComponent } from './hospital-item.component';
     CommonModule,
     FormsModule,
     HospitalComponent,
-    HospitalItemComponent
+    HospitalItemComponent,
+    TasksComponent
   ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.css']
