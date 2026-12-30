@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, Input, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InboxItem } from './inbox.service';
 
@@ -9,45 +9,98 @@ import { InboxItem } from './inbox.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-  <section class="box">
-    <h3>📊 Analytics</h3>
-    <p>Total {{ items.length }} · Pending {{ pending }} · Overridden {{ overridden }}</p>
-    <div *ngFor="let c of categories">{{ c }}: {{ count(c) }}
-      <progress [value]="count(c)" [max]="items.length || 1"></progress></div>
-  </section>
+  <div class="stats">
+    <div class="stat"><b>{{ items.length }}</b>Total</div>
+    <div class="stat amber"><b>{{ pending }}</b>Pending</div>
+    <div class="stat green"><b>{{ items.length - pending }}</b>Reviewed</div>
+    <div class="stat pink"><b>{{ overridden }}</b>Overridden</div>
+  </div>
 
-  <section class="box">
-    <h3>🔎 Search and priority</h3>
-    <input [(ngModel)]="query" placeholder="Search patient, product, subject, sender">
-    <select [(ngModel)]="category"><option value="">All categories</option>
-      <option *ngFor="let c of categories" [value]="c">{{ c }}</option></select>
-    <select [(ngModel)]="status"><option value="">All status</option>
-      <option value="pending">Pending</option><option value="reviewed">Reviewed</option></select>
-    <button type="button" (click)="exportCsv()">⬇ Export CSV</button>
-    <div class="row" *ngFor="let i of filtered">
-      <strong>#{{ i.id }} {{ i.subject }}</strong> · {{ i.classification }}
-      <span *ngIf="urgent(i)">🔴 URGENT · {{ daysLeft(i) }} days left</span>
-      <span *ngIf="duplicate(i)">⚠️ Possible duplicate</span>
-      <button type="button" (click)="check(i)">AI second opinion</button>
-      <div *ngIf="opinions[i.id]">{{ opinions[i.id] }}</div>
+  <section class="card">
+    <h3>📊 Category overview</h3>
+    <div class="bar" *ngFor="let c of categories">
+      <span>{{ label(c) }}</span>
+      <div class="track"><div class="fill" [style.width.%]="100 * count(c) / (items.length || 1)"></div></div>
+      <b>{{ count(c) }}</b>
     </div>
   </section>
 
-  <section class="box">
-    <h3>🤖 Ask AI (English / हिंदी / Hinglish)</h3>
-    <p><small>Do not type real patient details.</small></p>
-    <p class="msg" *ngFor="let m of chat"><b>{{ m.role === 'ai' ? 'AI' : 'You' }}:</b> {{ m.text }}</p>
-    <p *ngIf="busy">Thinking…</p>
-    <input [(ngModel)]="question" (keyup.enter)="ask()" placeholder="Kuch bhi puchho…">
-    <button type="button" (click)="ask()" [disabled]="busy">Send</button>
+  <section class="card">
+    <h3>🔎 Search and priority</h3>
+    <div class="tools">
+      <input [(ngModel)]="query" placeholder="Search patient, product, subject…">
+      <select [(ngModel)]="category"><option value="">All categories</option>
+        <option *ngFor="let c of categories" [value]="c">{{ label(c) }}</option></select>
+      <select [(ngModel)]="status"><option value="">All status</option>
+        <option value="pending">Pending</option><option value="reviewed">Reviewed</option></select>
+      <button type="button" class="btn" (click)="exportCsv()">⬇ Export CSV</button>
+    </div>
+    <p *ngIf="!filtered.length">No matching items.</p>
+    <div class="item" *ngFor="let i of filtered">
+      <span class="pill {{ priority(i) }}">{{ priority(i) }}</span>
+      <div class="grow"><strong>{{ i.subject }}</strong>
+        <small>#{{ i.id }} · {{ label(i.classification) }} · {{ reviewed(i) ? 'Reviewed' : 'Pending' }}
+          <span *ngIf="urgent(i)"> · {{ daysLeft(i) }} days left</span>
+          <span *ngIf="duplicate(i)"> · ⚠️ Possible duplicate</span></small>
+        <div *ngIf="opinions[i.id]" class="note">{{ opinions[i.id] }}</div>
+      </div>
+      <button type="button" class="btn ghost" (click)="check(i)">✨ Second opinion</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>🤖 Ask AI <small>English / हिंदी / Hinglish</small></h3>
+    <div class="window">
+      <p *ngIf="!chat.length" class="hint">Namaste! Neeche se sawal chuno ya apna likho.</p>
+      <p class="msg" [class.me]="m.role === 'user'" *ngFor="let m of chat">{{ m.text }}</p>
+      <p class="msg" *ngIf="busy">Soch raha hoon…</p>
+    </div>
+    <div class="chips">
+      <button type="button" *ngFor="let s of suggestions" (click)="ask(s)" [disabled]="busy">{{ s }}</button>
+    </div>
+    <div class="tools">
+      <input [(ngModel)]="question" (keyup.enter)="ask()" placeholder="Kuch bhi puchho…">
+      <button type="button" class="btn" (click)="ask()" [disabled]="busy">Send ➤</button>
+    </div>
+    <small>Sample data only. Inbox text is sent to Gemini.</small>
   </section>`,
-  styles: [`.box{margin:16px 0;padding:16px;border:1px solid #8884;border-radius:12px}
-    .row{padding:8px 0;border-top:1px solid #8883}.msg{white-space:pre-wrap}
-    input,select,button{margin:4px;padding:8px}`]
+  styles: [`
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+    .stat{padding:16px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#2563eb,#4f46e5)}
+    .stat b{display:block;font-size:30px}.amber{background:linear-gradient(135deg,#d97706,#b45309)}
+    .green{background:linear-gradient(135deg,#0f766e,#0891b2)}.pink{background:linear-gradient(135deg,#7c3aed,#be185d)}
+    .card{background:#fff;color:#1e293b;border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 8px 28px #1e1b4b1a}
+    h3{margin:0 0 14px;color:#1e1b4b}
+    .bar{display:grid;grid-template-columns:150px 1fr 30px;gap:10px;align-items:center;margin:8px 0}
+    .track{height:10px;border-radius:9px;background:#e2e8f0}
+    .fill{height:100%;border-radius:9px;background:linear-gradient(90deg,#0891b2,#4f46e5)}
+    .tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+    input,select{padding:11px 14px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}
+    input{flex:1;min-width:180px}
+    .btn{padding:10px 16px;border:0;border-radius:12px;color:#fff;background:linear-gradient(135deg,#2563eb,#4f46e5);cursor:pointer}
+    .ghost{background:#eef2ff;color:#3730a3}
+    .item{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px;margin:8px 0;border:1px solid #e2e8f0;border-radius:14px}
+    .grow{flex:1;min-width:180px}.grow small{display:block;color:#64748b}.note{margin-top:6px;color:#3730a3}
+    .pill{width:62px;text-align:center;padding:4px;border-radius:20px;font-size:12px}
+    .High{background:#fee2e2;color:#b91c1c}.Medium{background:#fef3c7;color:#92400e}.Low{background:#dcfce7;color:#166534}
+    .window{max-height:340px;overflow-y:auto;padding:12px;border-radius:14px;background:#f1f5f9}
+    .msg{white-space:pre-wrap;width:fit-content;max-width:85%;padding:10px 14px;border-radius:14px;background:#fff;margin:8px 0}
+    .me{margin-left:auto;background:#4f46e5;color:#fff}.hint{color:#64748b}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+    .chips button{border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:20px;padding:7px 14px;cursor:pointer}
+  `]
 })
 export class SmartToolsComponent {
   @Input() items: InboxItem[] = [];
   private http = inject(HttpClient);
+  private cdr = inject(ChangeDetectorRef);
+  suggestions = ['Inbox mein kitne reports pending hain?', 'Safety report ka summary batao',
+    'What is an adverse event?', 'PDF kaise upload karu?', 'डॉक्टर का नाम क्या है?'];
+  label(c: string) { return (c || '').replace('_', ' '); }
+  priority(i: InboxItem) {
+    if (this.urgent(i)) return 'High';
+    return !this.reviewed(i) || i.classification === 'SAFETY_REPORT' ? 'Medium' : 'Low';
+  }
   private api = (location.port === '4200' ? 'http://localhost:8080' : '') + '/api/assistant';
 
   categories = ['SAFETY_REPORT', 'QUALITY_COMPLAINT', 'INFO_REQUEST', 'NOT_RELEVANT'];
@@ -94,21 +147,25 @@ export class SmartToolsComponent {
 
   check(i: InboxItem) {
     this.opinions[i.id] = 'Checking…';
+    const done = (t: string) => { this.opinions[i.id] = t; this.cdr.markForCheck(); };
     this.http.post<any>(this.api + '/second-opinion', { text: this.text(i) }).subscribe({
-      next: r => this.opinions[i.id] = r.error || (r.category === i.classification
-        ? '✅ AI agrees: ' : '🚩 Human review: AI says ' + r.category + '. ') + r.reason,
-      error: () => this.opinions[i.id] = 'Request failed.'
+      next: r => done(r.error || (r.category === i.classification
+        ? '✅ AI agrees: ' : '🚩 Human review: AI says ' + r.category + '. ') + r.reason),
+      error: () => done('Request failed.')
     });
   }
 
-  ask() {
-    const q = this.question.trim();
+  ask(preset?: string) {
+    const q = (preset ?? this.question).trim();
     if (!q || this.busy) return;
     this.chat.push({ role: 'user', text: q });
     this.question = ''; this.busy = true;
-    this.http.post<any>(this.api + '/chat', { messages: this.chat }).subscribe({
-      next: r => { this.chat.push({ role: 'ai', text: r.reply || r.error }); this.busy = false; },
-      error: () => { this.chat.push({ role: 'ai', text: 'Request failed.' }); this.busy = false; }
+    const context = this.items.slice(-10).map(i =>
+      `#${i.id} ${i.subject} | ${i.classification} | ${this.reviewed(i) ? 'reviewed' : 'pending'}\n${this.text(i).slice(0, 1000)}`).join('\n\n');
+    const done = (t: string) => { this.chat.push({ role: 'ai', text: t }); this.busy = false; this.cdr.markForCheck(); };
+    this.http.post<any>(this.api + '/chat', { messages: this.chat, context }).subscribe({
+      next: r => done(r.reply || r.error),
+      error: () => done('Request failed.')
     });
   }
 }

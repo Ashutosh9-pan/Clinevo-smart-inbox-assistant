@@ -2287,7 +2287,8 @@ def ai_draft():
 
 @app.route("/chat", methods=["POST"])
 def ai_chat():
-    return jsonify(chat((request.get_json(silent=True) or {}).get("messages", [])))
+    data = request.get_json(silent=True) or {}
+    return jsonify(chat(data.get("messages", []), data.get("context", "")))
 
 
 @app.route("/second-opinion", methods=["POST"])
