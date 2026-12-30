@@ -67,3 +67,75 @@ html, body {
 .tabs{display:flex;flex-wrap:wrap;gap:6px;padding:6px;margin-bottom:24px;background:#fff;border:1px solid #e2e8f0;border-radius:14px}
 .tabs button{flex:1;padding:12px;border:0;border-radius:10px;background:none;color:#475569;font-weight:700;cursor:pointer}
 .tabs button.active{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff}
+
+/* =========================================================
+   THEME: matches the login page. !important is used because
+   component styles are more specific than these global rules.
+   ========================================================= */
+html body .app-shell {
+  min-height: 100vh;
+  background: linear-gradient(-45deg, #eef2ff, #e0f2fe, #f5f3ff, #ecfdf5) !important;
+  background-size: 400% 400% !important;
+  animation: theme-flow 18s ease infinite;
+}
+html body .topbar {
+  background: linear-gradient(-45deg, #1e3a8a, #4f46e5, #0ea5e9, #0f766e) !important;
+  background-size: 400% 400% !important;
+  animation: theme-flow 14s ease infinite;
+  box-shadow: 0 10px 28px rgba(30, 58, 138, .28);
+}
+html body .topbar h1, html body .topbar p, html body .topbar > a { color: #fff !important; }
+html body .topbar > a {
+  padding: 8px 18px; border-radius: 999px; font-weight: 700; text-decoration: none;
+  border: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.14); transition: .2s;
+}
+html body .topbar > a:hover { background: rgba(255,255,255,.3); transform: translateY(-2px); }
+html body .brand-icon { animation: theme-pulse 2.4s infinite; }
+html body .system-status { background: #fff !important; }
+
+html body :is(.card, .inbox-card, .upload-panel, .batch-panel, .literature-panel, .stat-card, .empty-state) {
+  border-radius: 20px !important;
+  box-shadow: 0 10px 30px rgba(49, 46, 129, .09) !important;
+  animation: theme-rise .55s cubic-bezier(.2,.8,.2,1) backwards;
+  transition: box-shadow .25s, translate .25s;
+}
+html body :is(.card, .upload-panel, .stat-card):hover {
+  translate: 0 -3px;
+  box-shadow: 0 18px 38px rgba(79, 70, 229, .18) !important;
+}
+html body :is(input:not([type=checkbox]):not([type=file]), select, textarea):focus {
+  outline: 0 !important; border-color: #4f46e5 !important; box-shadow: 0 0 0 4px rgba(79,70,229,.15);
+}
+
+/* all buttons */
+html body app-root button {
+  border: 0 !important; border-radius: 12px !important; font-weight: 700 !important; color: #fff !important;
+  background: linear-gradient(135deg, #2563eb, #4f46e5) !important; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(79,70,229,.25); transition: transform .15s, box-shadow .15s, filter .15s;
+}
+html body app-root button:not(:disabled):hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 10px 22px rgba(79,70,229,.38); }
+html body app-root button:not(:disabled):active { transform: scale(.96); }
+html body app-root button:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+
+/* lighter buttons */
+html body app-root :is(.override-btn, .audit-btn, .batch-clear-btn, .literature-clear-btn, .clear-search-btn, button.upload, .slots button) {
+  color: #4338ca !important; background: #fff !important; box-shadow: inset 0 0 0 2px #c7d2fe;
+}
+html body app-root .slots button.on { color: #fff !important; background: linear-gradient(135deg, #2563eb, #4f46e5) !important; }
+html body app-root .slots button:disabled { text-decoration: line-through; }
+html body app-root :is(.delete-selected-btn, .clear-all-btn) { background: linear-gradient(135deg, #ef4444, #be123c) !important; }
+html body app-root button.x { color: #64748b !important; background: transparent !important; box-shadow: none; }
+
+/* tabs */
+html body .tabs { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+html body app-root .tabs button {
+  padding: 11px 20px; color: #334155 !important; background: #fff !important; border-radius: 999px !important;
+}
+html body app-root .tabs button.active {
+  color: #fff !important; background: linear-gradient(135deg, #2563eb, #7c3aed) !important; transform: translateY(-2px);
+}
+
+@keyframes theme-flow { 0%, 100% { background-position: 0 50%; } 50% { background-position: 100% 50%; } }
+@keyframes theme-rise { from { opacity: 0; transform: translateY(22px); } }
+@keyframes theme-pulse { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.55); } 70%, 100% { box-shadow: 0 0 0 12px rgba(255,255,255,0); } }
+@media (prefers-reduced-motion: reduce) { html body * { animation: none !important; transition: none !important; } }
