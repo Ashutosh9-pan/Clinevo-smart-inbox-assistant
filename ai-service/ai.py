@@ -1,5 +1,6 @@
 import json
 import os
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -12,25 +13,21 @@ reply (short polite draft reply in the sender's language). Do not diagnose, give
 </mail>"""
 
 
+def parse_json(text):
+    # The model sometimes wraps JSON in code fences or adds words around it.
+    return json.loads(text[text.index("{"):text.rindex("}") + 1])
+
+
 def draft(text):
-    key = os.environ.get("GEMINI_API_KEY")
-    if not key:
-        return {"error": "AI is not set up: GEMINI_API_KEY is missing."}
-    model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
-    body = {"contents": [{"parts": [{"text": PROMPT % text[:8000]}]}],
-            "generationConfig": {"responseMimeType": "application/json"}}
-    req = urllib.request.Request(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-        data=json.dumps(body).encode(),
-        headers={"Content-Type": "application/json", "x-goog-api-key": key})
+    out, error = gemini({"contents": [{"parts": [{"text": PROMPT % text[:8000]}]}],
+                         "generationConfig": {"responseMimeType": "application/json"}})
+    if error:
+        return {"error": error}
     try:
-        with urllib.request.urlopen(req, timeout=45) as res:
-            parts = json.load(res)["candidates"][0]["content"]["parts"]
-        out = json.loads("".join(p.get("text", "") for p in parts))
-        return {k: str(out.get(k, "")) for k in ("summary", "action", "missing", "reply")}
-    except urllib.error.HTTPError as e:
-        return {"error": "Free AI limit reached. Try later." if e.code == 429 else f"AI request failed (code {e.code})."}
-    except Exception:
+        data = parse_json(out)
+        return {k: str(data.get(k, "")) for k in ("summary", "action", "missing", "reply")}
+    except Exception as e:
+        print(f"Gemini draft parse failed: {type(e).__name__}", file=sys.stderr, flush=True)
         return {"error": "AI did not give a usable answer. Try again."}
 
 
@@ -47,25 +44,45 @@ def gemini(payload):
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         return None, "AI is not set up: GEMINI_API_KEY is missing."
-    model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
-    req = urllib.request.Request(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-        data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json", "x-goog-api-key": key})
-    for attempt in range(3):
+    primary = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
+    backup = os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-3.1-flash-lite")
+    error = "AI did not give a usable answer. Try again."
+    deadline = time.time() + 90  # stay under the gunicorn 120s timeout
+    for model in (primary, primary, backup):
+        left = deadline - time.time()
+        if left < 5:
+            break
+        config = dict(payload.get("generationConfig", {}))
+        if model.startswith("gemini-3"):
+            config["thinkingConfig"] = {"thinkingLevel": "low"}  # faster answers
+        req = urllib.request.Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+            data=json.dumps({**payload, "generationConfig": config}).encode(),
+            headers={"Content-Type": "application/json", "x-goog-api-key": key})
         try:
-            with urllib.request.urlopen(req, timeout=30) as res:
-                parts = json.load(res)["candidates"][0]["content"]["parts"]
-            return "".join(p.get("text", "") for p in parts), None
+            with urllib.request.urlopen(req, timeout=min(30, left)) as res:
+                data = json.load(res)
+            candidate = (data.get("candidates") or [{}])[0]
+            parts = candidate.get("content", {}).get("parts", [])
+            text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+            if text.strip():
+                return text, None
+            reason = candidate.get("finishReason") or data.get("promptFeedback", {}).get("blockReason")
+            print(f"Gemini {model}: empty answer ({reason})", file=sys.stderr, flush=True)
+            error = f"AI returned an empty answer ({reason})."
         except urllib.error.HTTPError as e:
-            if e.code == 503 and attempt < 2:
-                time.sleep(2 * (attempt + 1))
-                continue
-            if e.code == 503:
-                return None, "AI server is busy. Please try again in a minute."
-            return None, "Free AI limit reached. Try later." if e.code == 429 else f"AI request failed (code {e.code})."
-        except Exception:
-            return None, "AI did not give a usable answer. Try again."
+            print(f"Gemini {model}: HTTP {e.code} {e.read()[:300]}", file=sys.stderr, flush=True)
+            if e.code == 429:
+                error = "Free AI limit reached. Try later."
+            elif e.code >= 500:
+                error = "AI server is busy. Please try again in a minute."
+                time.sleep(2)
+            else:
+                error = f"AI request failed (code {e.code})."
+        except Exception as e:
+            print(f"Gemini {model}: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+            error = f"AI did not respond ({type(e).__name__}). Try again."
+    return None, error
 
 
 def chat(messages, context=""):
@@ -84,7 +101,7 @@ def second_opinion(mail):
     if error:
         return {"error": error}
     try:
-        out = json.loads(text)
+        out = parse_json(text)
         return {"category": str(out["category"]), "reason": str(out.get("reason", ""))}
     except Exception:
         return {"error": "AI did not give a usable answer. Try again."}

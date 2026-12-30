@@ -28,10 +28,10 @@ import { InboxItem } from './inbox.service';
   <section class="card">
     <h3>🔎 Search and priority</h3>
     <div class="tools">
-      <input [(ngModel)]="query" placeholder="Search patient, product, subject…">
-      <select [(ngModel)]="category"><option value="">All categories</option>
+      <input [(ngModel)]="query" (ngModelChange)="refresh()" placeholder="Search patient, product, subject…">
+      <select [(ngModel)]="category" (ngModelChange)="refresh()"><option value="">All categories</option>
         <option *ngFor="let c of categories" [value]="c">{{ label(c) }}</option></select>
-      <select [(ngModel)]="status"><option value="">All status</option>
+      <select [(ngModel)]="status" (ngModelChange)="refresh()"><option value="">All status</option>
         <option value="pending">Pending</option><option value="reviewed">Reviewed</option></select>
       <button type="button" class="btn" (click)="exportCsv()">⬇ Export CSV</button>
     </div>
@@ -40,7 +40,7 @@ import { InboxItem } from './inbox.service';
       <span class="pill {{ priority(i) }}">{{ priority(i) }}</span>
       <div class="grow"><strong>{{ i.subject }}</strong>
         <small>#{{ i.id }} · {{ label(i.classification) }} · {{ reviewed(i) ? 'Reviewed' : 'Pending' }}
-          <span *ngIf="urgent(i)"> · {{ daysLeft(i) }} days left</span>
+          <span *ngIf="urgent(i)"> · {{ daysLeft(i) < 0 ? 'Overdue by ' + -daysLeft(i) + ' days' : daysLeft(i) + ' days left' }}</span>
           <span *ngIf="duplicate(i)"> · ⚠️ Possible duplicate</span></small>
         <div *ngIf="opinions[i.id]" class="note">{{ opinions[i.id] }}</div>
       </div>
@@ -106,7 +106,10 @@ export class SmartToolsComponent {
   categories = ['SAFETY_REPORT', 'QUALITY_COMPLAINT', 'INFO_REQUEST', 'NOT_RELEVANT'];
   query = ''; category = ''; status = ''; question = ''; busy = false;
   opinions: Record<number, string> = {};
-  chat: { role: string; text: string }[] = [];
+  chat: { role: string; text: string; failed?: boolean }[] = [];
+
+  // Redraw the list as soon as a filter changes.
+  refresh() { this.cdr.detectChanges(); }
 
   reviewed(i: InboxItem) { return ['ACCEPTED', 'OVERRIDDEN'].includes(i.reviewerDecision); }
   get pending() { return this.items.filter(i => !this.reviewed(i)).length; }
@@ -114,10 +117,16 @@ export class SmartToolsComponent {
   count(c: string) { return this.items.filter(i => i.classification === c).length; }
   private text(i: InboxItem) { return i.extractedText || i.body || ''; }
 
-  // Demo rule: serious wording in a safety report, with a 15 day review window.
+  // Demo rule: serious wording that is not negated, with a 15 day review window.
   urgent(i: InboxItem) {
-    return i.classification === 'SAFETY_REPORT' && !this.reviewed(i) &&
-      /hospitali[sz]|death|died|life.threatening|anaphyla|seizure/i.test(this.text(i));
+    if (i.classification !== 'SAFETY_REPORT' || this.reviewed(i)) return false;
+    const serious = /hospitali[sz]|\bdeath\b|\bdied\b|life.threatening|anaphyla|seizure|अस्पताल में भर्ती|मृत्यु|मौत|जानलेवा/i;
+    return this.text(i).split(/[.;,।\n]|\bbut\b/i).some(part => {
+      const hit = serious.exec(part);
+      // English negates before the word, Hindi after it.
+      return !!hit && !/\b(no|not|never|without|denied|denies)\b/i.test(part.slice(0, hit.index))
+        && !/नहीं/.test(part.slice(hit.index));
+    });
   }
   daysLeft(i: InboxItem) {
     return 15 - Math.floor((Date.now() - new Date(i.createdAt).getTime()) / 86400000);
@@ -160,12 +169,14 @@ export class SmartToolsComponent {
     if (!q || this.busy) return;
     this.chat.push({ role: 'user', text: q });
     this.question = ''; this.busy = true;
-    const context = this.items.slice(-10).map(i =>
+    const totals = `Total ${this.items.length}, pending ${this.pending}, reviewed ${this.items.length - this.pending}. ` +
+      this.categories.map(c => `${c}: ${this.count(c)}`).join(', ');
+    const context = totals + '\n\n' + this.items.slice(-10).map(i =>
       `#${i.id} ${i.subject} | ${i.classification} | ${this.reviewed(i) ? 'reviewed' : 'pending'}\n${this.text(i).slice(0, 1000)}`).join('\n\n');
-    const done = (t: string) => { this.chat.push({ role: 'ai', text: t }); this.busy = false; this.cdr.markForCheck(); };
-    this.http.post<any>(this.api + '/chat', { messages: this.chat, context }).subscribe({
-      next: r => done(r.reply || r.error),
-      error: () => done('Request failed.')
+    const done = (text: string, failed = false) => { this.chat.push({ role: 'ai', text, failed }); this.busy = false; this.cdr.markForCheck(); };
+    this.http.post<any>(this.api + '/chat', { messages: this.chat.filter(m => !m.failed), context }).subscribe({
+      next: r => done(r.reply || r.error, !r.reply),
+      error: () => done('Request failed.', true)
     });
   }
 }
