@@ -351,6 +351,8 @@ def classify():
         or "synthetic adverse event report" in text
         or (
             "prototype testing only" in text
+            and "information request" not in text
+            and "quality complaint" not in text
             and "all data is fictional" in text
             and "fictional drug" in text
             and (
@@ -591,6 +593,8 @@ def summarize():
         or "synthetic safety report" in normalized_text
         or (
             "prototype testing only" in normalized_text
+            and "information request" not in normalized_text
+            and "quality complaint" not in normalized_text
             and "all data is fictional" in normalized_text
             and "fictional drug" in normalized_text
         )
@@ -1063,7 +1067,9 @@ def extract_facts():
         and "quality complaint is reported" in normalized_lower
     )
 
-    positive_info = has_info and not explicit_info_request_negative
+    positive_info = has_info
+    # "no ... quality complaint is reported" is not a complaint
+    positive_quality = positive_quality and not explicit_info_request_negative
 
     has_hindi_safety = (
         bool(re.search(r"[\u0900-\u097F]", normalized_lower))
@@ -1081,6 +1087,8 @@ def extract_facts():
         or "synthetic safety report" in normalized_lower
         or (
             "prototype testing only" in normalized_lower
+            and "information request" not in normalized_lower
+            and "quality complaint" not in normalized_lower
             and "all data is fictional" in normalized_lower
             and "fictional drug" in normalized_lower
         )
