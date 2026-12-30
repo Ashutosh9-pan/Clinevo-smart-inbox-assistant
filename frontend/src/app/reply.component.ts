@@ -8,27 +8,33 @@ import { Component, Input, OnInit, inject, signal } from '@angular/core';
   imports: [CommonModule],
   template: `
   <div class="box">
-    <b>✉️ Send reply</b>
-    <p class="muted" *ngIf="!reviewed()">Accept or override the classification first.</p>
-    <ng-container *ngIf="reviewed()">
-      <input #to type="email" placeholder="Recipient email" [value]="address">
-      <input #subject placeholder="Subject" [value]="'Re: ' + item.subject">
-      <textarea #message rows="5">Hello,
+    <div class="head"><span class="icon">✉️</span><div><b>Send reply</b><small>Goes by email after your review</small></div></div>
+    <div class="body">
+      <p class="muted" *ngIf="!reviewed()">🔒 Accept or override the classification first.</p>
+      <ng-container *ngIf="reviewed()">
+        <label>To<input #to type="email" placeholder="name@example.com" [value]="address"></label>
+        <label>Subject<input #subject [value]="'Re: ' + item.subject"></label>
+        <label>Message<textarea #message rows="7">Hello,
 
 We have received your message and our team has reviewed it.
 
 Regards,
-Clinevo team</textarea>
-      <button type="button" [disabled]="busy()" (click)="send(to.value, subject.value, message.value)">
-        {{ busy() ? 'Sending...' : 'Send email' }}
-      </button>
-    </ng-container>
-    <p [class.bad]="failed()">{{ status() }}</p>
+Clinevo team</textarea></label>
+        <button type="button" [disabled]="busy()" (click)="send(to.value, subject.value, message.value)">
+          {{ busy() ? 'Sending...' : '🚀 Send email' }}
+        </button>
+      </ng-container>
+      <p class="note" *ngIf="status()" [class.bad]="failed()">{{ status() }}</p>
+    </div>
   </div>`,
-  styles: [`.box{margin-top:14px;padding:14px;border:1px solid #e2e8f0;border-radius:12px;display:flex;flex-direction:column;gap:8px;color:#1e293b}
-  input,textarea{padding:10px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
-  button{align-self:flex-start;padding:9px 16px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer}
-  button:disabled{opacity:.5}.muted{color:#64748b}.bad{color:#b91c1c}`]
+  styles: [`.box{margin-top:16px;border-radius:20px;overflow:hidden;background:#fff;color:#1e293b;box-shadow:0 12px 30px rgba(79,70,229,.18)}
+  .head{display:flex;align-items:center;gap:12px;padding:16px 20px;color:#fff;background:linear-gradient(135deg,#4f46e5,#0ea5e9)}
+  .head small{display:block;opacity:.85}.icon{font-size:24px;padding:6px 10px;border-radius:14px;background:rgba(255,255,255,.2)}
+  .body{display:flex;flex-direction:column;gap:14px;padding:20px}
+  label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#4338ca}
+  input,textarea{padding:12px 14px;border:2px solid #e0e7ff;border-radius:12px;background:#f8faff;font:inherit;font-size:14px;font-weight:400;text-transform:none;letter-spacing:normal;color:#1e293b;resize:vertical}
+  button{align-self:flex-end;padding:12px 24px;cursor:pointer}.muted{margin:0;color:#64748b}
+  .note{margin:0;padding:10px 14px;border-radius:12px;background:#dcfce7;color:#166534;font-weight:700}.note.bad{background:#fee2e2;color:#b91c1c}`]
 })
 export class ReplyComponent implements OnInit {
   @Input() item: any;
