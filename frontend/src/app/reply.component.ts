@@ -32,6 +32,8 @@ Clinevo team</textarea>
 })
 export class ReplyComponent implements OnInit {
   @Input() item: any;
+  // passed on its own so the box refreshes as soon as Accept/Override changes it
+  @Input() decision: string | undefined;
   private http = inject(HttpClient);
   address = '';
   busy = signal(false);
@@ -43,7 +45,7 @@ export class ReplyComponent implements OnInit {
   }
 
   reviewed() {
-    return ['ACCEPTED', 'OVERRIDDEN'].includes(this.item.reviewerDecision);
+    return ['ACCEPTED', 'OVERRIDDEN'].includes(this.decision ?? '');
   }
 
   send(to: string, subject: string, message: string) {
