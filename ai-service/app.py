@@ -562,334 +562,48 @@ def classify():
 def summarize():
     data = request.get_json(silent=True)
 
-    if not data or "text" not in data:
-        return jsonify({
-            "error": "text is required"
-        }), 400
+    if not data or not str(data.get("text", "")).strip():
+        return jsonify({"error": "text is required"}), 400
 
-    text = str(data["text"]).strip()
+    # Built only from what was read out of this document: no fixed sentences about it.
+    text = str(data["text"])
+    facts = extract_facts().get_json()
+    category = facts["category"]
+    label = category.replace("_", " ").lower()
 
-    if not text:
-        return jsonify({
-            "error": "text cannot be empty"
-        }), 400
-
-    normalized_text = re.sub(
-        r"\s+",
-        " ",
-        text.lower()
-    ).strip()
-
-    # Detect Hindi / Devanagari
-    has_hindi_text = bool(
-        re.search(
-            r"[\u0900-\u097F]",
-            normalized_text
-        )
-    )
-
-    ocr_safety_report_signal = (
-        "synthetic hindi safety report" in normalized_text
-        or "synthetic safety report" in normalized_text
-        or (
-            "prototype testing only" in normalized_text
-            and "information request" not in normalized_text
-            and "quality complaint" not in normalized_text
-            and "all data is fictional" in normalized_text
-            and "fictional drug" in normalized_text
-        )
-    )
-
-    # =====================================================
-    # NOT RELEVANT SUMMARY
-    # =====================================================
-
-    not_relevant_indicators = [
-        "resume",
-        "curriculum vitae",
-        "software engineer",
-        "data analyst",
-        "ai/ml",
-        "github",
-        "linkedin",
-        "programming skills",
-        "work experience",
-        "employment",
-        "professional experience",
-        "education",
-        "skills",
-        "certificate",
-        "certification",
-        "cover letter",
-        "offer letter",
-        "joining letter"
+    groups = [
+        ("Patient", "patient"), ("Reporter", "reporter"), ("Product", "product"),
+        ("Reaction", "reaction"), ("Seriousness", "severity"),
+        ("Quality issue", "qualityComplaint"), ("Request", "informationRequest"),
     ]
+    sentences = [f"Category: {label}."]
+    for title, key in groups:
+        found = []
+        for field, value in (facts.get(key) or {}).items():
+            if isinstance(value, list):
+                value = "; ".join(str(v) for v in value)
+            if value and str(value) != "Not stated":
+                words = re.sub(r"(?<!^)(?=[A-Z])", " ", field).lower()
+                found.append(f"{words}: {str(value).rstrip('.')}")
+        if found:
+            sentences.append(f"{title} - {', '.join(found)}.")
 
-    has_not_relevant_context = any(
-        phrase in normalized_text
-        for phrase in not_relevant_indicators
-    )
+    if len(sentences) == 1:
+        body = re.sub(r"--- PDF Page \d+ ---", " ", text)
+        body = re.sub(r"\s+", " ", body).strip()
+        sentences.append("Start of document: " + body[:300] + ("..." if len(body) > 300 else ""))
 
-    # =====================================================
-    # HINDI SAFETY REPORT SUMMARY
-    # =====================================================
-
-    hindi_safety_context = (
-        has_hindi_text
-        and (
-            "रोगी को" in normalized_text
-            or "प्रतिकूल घटना" in normalized_text
-            or "प्रतिकूल प्रतिक्रिया" in normalized_text
-            or "चक्कर आए" in normalized_text
-        )
-    )
-
-    if hindi_safety_context or ocr_safety_report_signal:
-
-        summary = (
-            "This document is a synthetic adverse-event report created for "
-            "Smart Inbox Assistant testing. It describes a fictional patient "
-            "and a fictional medicinal product. According to the report, the "
-            "patient experienced dizziness after taking the medicine. The event "
-            "date is reported as 2026-09-05. The patient is described as a "
-            "45-year-old female. The reporter is a physician from India. The "
-            "product is listed as Fictional Drug Theta 10 mg. The document "
-            "mentions a 10 mg dose and oral administration. The outcome is "
-            "reported as improving. The patient's medical history includes mild "
-            "seasonal allergies. The seriousness is recorded as Not stated. "
-            "All information is fictional and no real patient data is included."
-        )
-
-        return jsonify({
-            "summary": summary,
-            "relevant": True,
-            "relevanceReason": (
-                "The document contains Hindi safety-report content "
-                "describing a patient reaction."
-            )
-        })
-
-    # =====================================================
-    # MULTI-LABEL SUMMARY
-    # =====================================================
-    # Handle documents containing safety + quality + information-request
-    # content together. Keep the summary within the required 10-15 sentences.
-    multi_label_safety = (
-        ("dizziness" in normalized_text or "nausea" in normalized_text)
-        and ("patient" in normalized_text)
-        and ("drug" in normalized_text or "medicinal product" in normalized_text)
-    )
-    multi_label_quality = (
-        "tablet discoloration" in normalized_text
-        or "packaging issue" in normalized_text
-        or "quality complaint" in normalized_text
-    )
-    multi_label_info = (
-        "information request" in normalized_text
-        or "retained for investigation" in normalized_text
-        or "sample" in normalized_text and "submission" in normalized_text
-    )
-
-    if multi_label_safety and multi_label_quality and multi_label_info:
-        summary_sentences = [
-            "The document is a synthetic healthcare review case created for prototype testing.",
-            "It describes a fictional patient and a fictional medicinal product.",
-            "The patient experienced dizziness and nausea after taking the fictional product.",
-            "The reported event date is 2026-09-03.",
-            "The product is identified as Fictional Drug Zeta 10 mg with a reported dose of 10 mg by the oral route.",
-            "The document also contains a quality complaint concerning tablet discoloration.",
-            "The packaging information states that the bottle label and lot number were difficult to read.",
-            "The quality section includes questions about retaining the discolored tablets for investigation.",
-            "It also includes a request for instructions on submitting a product quality sample.",
-            "The document therefore contains safety-report, quality-complaint, and information-request content.",
-            "All patient, product, and complaint information in the document is explicitly synthetic.",
-            "No real patient information is included in this prototype test case."
-        ]
-
-        return jsonify({
-            "summary": " ".join(summary_sentences),
-            "relevant": True,
-            "relevanceReason": (
-                "The document contains safety, product-quality, and medical-information request content."
-            )
-        })
-
-    # =====================================================
-    # INFO REQUEST SUMMARY
-    # =====================================================
-
-    if (
-        "recommended dose" in normalized_text
-        or "how should the product be taken" in normalized_text
-        or "interaction considerations" in normalized_text
-        or "information request" in normalized_text
-        or "medical information request" in normalized_text
-    ):
-
-        summary = (
-            "The document is a synthetic medical information request "
-            "created for prototype testing. It contains product-information "
-            "questions about a fictional medicinal product. The requester "
-            "is identified as a pharmacist from India. The questions concern "
-            "recommended adult dosage, administration instructions, use with "
-            "a fictional multivitamin, and possible interaction considerations. "
-            "The document states that no adverse reaction, injury, product defect, "
-            "damaged packaging, contamination, or quality complaint is reported. "
-            "It explicitly states that the document is an information request only. "
-            "No real patient information is included. All data is marked as fictional. "
-            "The request is intended solely for Smart Inbox Assistant testing. "
-            "The document is suitable for evaluating medical-information routing and review."
-        )
-
-        return jsonify({
-            "summary": summary,
-            "relevant": True,
-            "relevanceReason": (
-                "The document contains product-information questions "
-                "and is classified as an information request."
-            )
-        })
-
-    # =====================================================
-    # QUALITY COMPLAINT SUMMARY
-    # =====================================================
-
-    if (
-        "damaged packaging" in normalized_text
-        or "broken seal" in normalized_text
-        or "quality complaint" in normalized_text
-        or "batch number" in normalized_text
-        or "lot number" in normalized_text
-        or "torn corner" in normalized_text
-        or "crushed packaging" in normalized_text
-        or "damaged package" in normalized_text
-        or "packaging issue" in normalized_text
-    ):
-
-        summary = (
-            "The document is a synthetic quality complaint created for "
-            "prototype testing. It describes a fictional medicinal product "
-            "and a reported physical or packaging-related quality issue. "
-            "The complaint contains product and batch-related information. "
-            "The document reports damage involving the outer packaging "
-            "while the product container itself remained sealed. A photograph "
-            "of the damaged package is mentioned for reviewer assessment. "
-            "The document is intended to support classification and fact "
-            "extraction testing for the Smart Inbox Assistant. All data is "
-            "synthetic and contains no real patient information. "
-            "No patient adverse event is described as part of the quality complaint."
-        )
-
-        return jsonify({
-            "summary": summary,
-            "relevant": True,
-            "relevanceReason": (
-                "The document describes a product-quality or packaging issue."
-            )
-        })
-
-    # =====================================================
-    # STRONG SAFETY REPORT DETECTION
-    # =====================================================
-
-    has_patient_context = (
-        "the patient" in normalized_text
-        or "patient developed" in normalized_text
-        or "patient experienced" in normalized_text
-        or "patient reported" in normalized_text
-        or "रोगी" in normalized_text
-    )
-
-    has_reaction_context = (
-        "adverse event" in normalized_text
-        or "adverse reaction" in normalized_text
-        or "reaction began" in normalized_text
-        or "reaction started" in normalized_text
-        or "side effect" in normalized_text
-        or "developed nausea" in normalized_text
-        or "experienced nausea" in normalized_text
-        or "प्रतिकूल घटना" in normalized_text
-        or "प्रतिकूल प्रतिक्रिया" in normalized_text
-        or "प्रतिक्रिया" in normalized_text
-        or "चक्कर आए" in normalized_text
-    )
-
-    has_medicinal_product_context = (
-        "medicinal product" in normalized_text
-        or "medicine" in normalized_text
-        or "medication" in normalized_text
-        or "drug" in normalized_text
-        or "product" in normalized_text
-        or "दवा" in normalized_text
-        or "औषधीय उत्पाद" in normalized_text
-    )
-
-    has_safety_summary_context = (
-        has_patient_context
-        and has_reaction_context
-        and has_medicinal_product_context
-    )
-
-    if has_safety_summary_context:
-
-        summary_sentences = [
-            "The document is a synthetic healthcare case report created for prototype testing.",
-            "It describes a fictional patient and a fictional medicinal product.",
-            "The patient is reported to have experienced nausea after taking the product.",
-            "The reaction began approximately six hours after administration.",
-            "The reported reaction date is 2026-09-02.",
-            "The document states that the reaction improved after the product was stopped.",
-            "No hospitalization was reported in the case.",
-            "The seriousness criteria are stated as not specified.",
-            "The reported outcome is recovering.",
-            "Relevant history includes mild seasonal allergies.",
-            "A fictional multivitamin is listed as a concomitant product.",
-            "The document also contains fictional laboratory results.",
-            "The laboratory section includes hemoglobin, ALT, and creatinine values.",
-            "The document is explicitly marked as containing fictional data only."
-        ]
-
-        return jsonify({
-            "summary": " ".join(summary_sentences),
-            "relevant": True,
-            "relevanceReason": (
-                "The document describes a patient reaction associated "
-                "with a medicinal product."
-            )
-        })
-
-    # =====================================================
-    # GENERIC NOT RELEVANT FALLBACK
-    # =====================================================
-
-    summary = (
-        "The document does not appear to be a healthcare safety report, "
-        "quality complaint, or medical information request. "
-        "It contains general non-healthcare content that is outside the "
-        "primary Smart Inbox Assistant review categories. "
-        "No patient reaction or adverse event is identified. "
-        "No medicinal-product quality or packaging complaint is identified. "
-        "No product-information question is identified. "
-        "The document is therefore classified as not relevant to the "
-        "healthcare inbox workflow. "
-        "No safety-report facts are available for extraction from the document. "
-        "No quality-complaint facts are available for extraction from the document. "
-        "No information-request facts are available for extraction from the document."
-    )
-
+    relevant = category != "NOT_RELEVANT"
     return jsonify({
-        "summary": summary,
-        "relevant": False,
+        "summary": " ".join(sentences),
+        "relevant": relevant,
         "relevanceReason": (
-            "No healthcare safety, quality complaint, or information-request "
-            "content was identified."
+            f"The document was read as a {label}." if relevant
+            else "No safety, quality or information-request content was found."
         )
     })
 
 
-# =========================================================
-# Fact Extraction
-# =========================================================
 @app.post("/extract")
 def extract_facts():
     data = request.get_json(silent=True)
@@ -2555,6 +2269,10 @@ def extract_facts():
         elif not is_unknown_value(group_values):
             field_sources[group_name] = source_for_value(group_values)
 
+
+    decided = classify().get_json()
+    result["category"] = decided["classification"]
+    result["classifications"] = decided.get("classifications", [decided["classification"]])
 
     return jsonify(result)
 

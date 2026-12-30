@@ -163,18 +163,12 @@ public class InboxProcessingService {
         // 3. AI CLASSIFICATION
         // =====================================================
 
-        System.out.println(
-                "[DEBUG] Text sent for classification:\n" + analysisText
-        );
 
         Map<String, Object> aiResult =
                 aiServiceClient.classifyText(
                         analysisText
                 );
 
-        System.out.println(
-                "[DEBUG] AI classification response: " + aiResult
-        );
 
         if (aiResult == null) {
 
