@@ -16,6 +16,8 @@ import { TimelineComponent } from './timeline.component';
 import { BookingComponent } from './booking.component';
 import { ReplyComponent } from './reply.component';
 
+import { SmartToolsComponent } from './smart-tools.component';
+
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -27,7 +29,8 @@ import { ReplyComponent } from './reply.component';
     TasksComponent,
     TimelineComponent,
     BookingComponent,
-    ReplyComponent
+    ReplyComponent,
+    SmartToolsComponent
   ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.css']

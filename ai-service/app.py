@@ -1,7 +1,7 @@
 from flask import Flask, jsonify, request
 import re
 from hospital import analyze
-from ai import draft
+from ai import draft, chat, second_opinion
 
 app = Flask(__name__)
 
@@ -2283,6 +2283,16 @@ def extract_facts():
 @app.route("/ai", methods=["POST"])
 def ai_draft():
     return jsonify(draft((request.get_json(silent=True) or {}).get("text", "")))
+
+
+@app.route("/chat", methods=["POST"])
+def ai_chat():
+    return jsonify(chat((request.get_json(silent=True) or {}).get("messages", [])))
+
+
+@app.route("/second-opinion", methods=["POST"])
+def ai_second():
+    return jsonify(second_opinion((request.get_json(silent=True) or {}).get("text", "")))
 
 
 @app.route("/hospital", methods=["POST"])

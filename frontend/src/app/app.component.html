@@ -39,6 +39,7 @@
       <button type="button" [class.active]="tab === 'tasks'" (click)="tab = 'tasks'">✅ Tasks</button>
       <button type="button" [class.active]="tab === 'timeline'" (click)="tab = 'timeline'">🧑‍⚕️ Timeline</button>
       <button type="button" [class.active]="tab === 'booking'" (click)="tab = 'booking'">📅 Booking</button>
+      <button type="button" [class.active]="tab === 'tools'" (click)="tab = 'tools'">✨ Smart Tools &amp; AI</button>
     </nav>
     <div [hidden]="tab !== 'inbox'">
 
@@ -1609,6 +1610,7 @@
     </div>
     <app-tasks [items]="inboxItems" [hidden]="tab !== 'tasks'"></app-tasks>
     <app-timeline [items]="inboxItems" [hidden]="tab !== 'timeline'"></app-timeline>
+    <app-smart-tools [items]="inboxItems" [hidden]="tab !== 'tools'"></app-smart-tools>
     <app-booking [hidden]="tab !== 'booking'"></app-booking>
     <app-hospital [items]="inboxItems" [hidden]="tab !== 'hospital'"></app-hospital>
 
