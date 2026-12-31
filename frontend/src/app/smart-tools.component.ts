@@ -184,19 +184,47 @@ export class SmartToolsComponent {
   }
 
   private print(page: Window, title: string, sections: [string, string[]][]) {
-    const add = (tag: string, text: string) => {
-      const el = page.document.createElement(tag);
-      el.textContent = text; // textContent keeps document text from running as HTML
-      page.document.body.appendChild(el);
+    const doc = page.document;
+    // textContent keeps document text from running as HTML.
+    const add = (parent: Element, tag: string, text = '', css = '') => {
+      const el = doc.createElement(tag);
+      el.textContent = text;
+      el.className = css;
+      parent.appendChild(el);
+      return el;
     };
-    page.document.title = title;
-    page.document.body.style.cssText = 'font-family:sans-serif;white-space:pre-wrap;line-height:1.5';
-    add('h2', title);
-    add('p', 'Printed: ' + new Date().toLocaleString());
+    doc.title = title;
+    add(doc.head, 'style', `
+      *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      body{margin:0;padding:24px;font-family:'Segoe UI',system-ui,sans-serif;color:#1e293b;background:#f1f5f9}
+      main{max-width:860px;margin:auto}
+      header{padding:22px 26px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#0f766e,#0891b2)}
+      h1{margin:0;font-size:26px}header p{margin:4px 0 0;opacity:.85}
+      section{margin-top:16px;padding:18px 20px;border-radius:14px;background:#fff;border-left:6px solid #4f46e5}
+      section.urgent{border-color:#dc2626}
+      h2{display:flex;justify-content:space-between;margin:0 0 10px;font-size:17px}
+      h2 span{padding:2px 12px;border-radius:20px;font-size:13px;background:#eef2ff;color:#3730a3}
+      table{width:100%;border-collapse:collapse;font-size:14px}
+      tr{break-inside:avoid}td{padding:8px 6px;border-top:1px solid #e2e8f0;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}
+      tr.late td{color:#b91c1c;background:#fef2f2}.none{margin:0;color:#64748b}
+      button{margin-top:16px;padding:10px 20px;border:0;border-radius:10px;color:#fff;background:#4f46e5;cursor:pointer}
+      @media print{body{padding:0;background:#fff}section{border:1px solid #cbd5e1;border-left:6px solid #4f46e5}section.urgent{border-left-color:#dc2626}button{display:none}}`);
+    const main = add(doc.body, 'main');
+    const header = add(main, 'header');
+    add(header, 'h1', title);
+    add(header, 'p', 'Smart Inbox Assistant · Printed ' + new Date().toLocaleString('en-IN'));
     for (const [heading, lines] of sections) {
-      add('h3', `${heading} (${lines.length})`);
-      (lines.length ? lines : ['None']).forEach(line => add('p', line));
+      const box = add(main, 'section', '', heading.startsWith('Urgent') ? 'urgent' : '');
+      const h = add(box, 'h2', heading);
+      add(h, 'span', String(lines.length));
+      if (!lines.length) add(box, 'p', 'None', 'none');
+      const table = add(box, 'table');
+      for (const line of lines) {
+        const row = add(table, 'tr', '', line.startsWith('LATE') ? 'late' : '');
+        line.split(' | ').forEach(cell => add(row, 'td', cell));
+      }
     }
+    add(main, 'button', 'Print / Save as PDF').addEventListener('click', () => page.print());
     page.focus();
     page.print();
   }
