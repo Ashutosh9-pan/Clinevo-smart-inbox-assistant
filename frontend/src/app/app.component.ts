@@ -17,6 +17,7 @@ import { BookingComponent } from './booking.component';
 import { ReplyComponent } from './reply.component';
 
 import { SmartToolsComponent } from './smart-tools.component';
+import { PendingResultsComponent } from './pending-results.component';
 
 @Component({
   selector: 'app-root',
@@ -30,7 +31,8 @@ import { SmartToolsComponent } from './smart-tools.component';
     TimelineComponent,
     BookingComponent,
     ReplyComponent,
-    SmartToolsComponent
+    SmartToolsComponent,
+    PendingResultsComponent
   ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.css']
