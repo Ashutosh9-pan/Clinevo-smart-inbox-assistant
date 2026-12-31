@@ -165,8 +165,8 @@ export class SmartToolsComponent {
   get filtered() {
     const q = this.query.toLowerCase();
     return this.items.filter(i =>
-      (!this.from || (i.createdAt || '').slice(0, 10) >= this.from) &&
-      (!this.to || (i.createdAt || '').slice(0, 10) <= this.to) &&
+      (!this.from || this.day(i.createdAt) >= this.from) &&
+      (!this.to || this.day(i.createdAt) <= this.to) &&
       (!this.category || i.classification === this.category) &&
       (!this.status || this.reviewed(i) === (this.status === 'reviewed')) &&
       [i.subject, i.sender, this.text(i), i.extractedFacts].join(' ').toLowerCase().includes(q))
@@ -236,8 +236,11 @@ export class SmartToolsComponent {
     page.print();
   }
 
+  // Date in the viewer's own time zone.
+  private day(time?: string) { return time ? new Date(time).toLocaleDateString('en-CA') : ''; }
+
   private line(i: InboxItem) {
-    return `#${i.id} ${i.subject} | ${this.label(i.classification)} | ${this.reviewed(i) ? 'Reviewed' : 'Pending'} | ${(i.createdAt || '').slice(0, 10)}`;
+    return `#${i.id} ${i.subject} | ${this.label(i.classification)} | ${this.reviewed(i) ? 'Reviewed' : 'Pending'} | ${this.day(i.createdAt)}`;
   }
 
   exportPdf() {
