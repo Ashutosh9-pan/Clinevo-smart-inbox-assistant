@@ -36,6 +36,7 @@
     <nav class="tabs">
       <button type="button" [class.active]="tab === 'inbox'" (click)="tab = 'inbox'">📥 Inbox</button>
       <button type="button" [class.active]="tab === 'hospital'" (click)="tab = 'hospital'">🏥 Hospital Tools</button>
+      <button type="button" [class.active]="tab === 'auto'" (click)="tab = 'auto'">⚙️ Automation</button>
       <button type="button" [class.active]="tab === 'tasks'" (click)="tab = 'tasks'">✅ Tasks</button>
       <button type="button" [class.active]="tab === 'timeline'" (click)="tab = 'timeline'">🧑‍⚕️ Timeline</button>
       <button type="button" [class.active]="tab === 'booking'" (click)="tab = 'booking'">📅 Booking</button>
@@ -1615,6 +1616,7 @@
     <app-smart-tools [items]="inboxItems" [hidden]="tab !== 'tools'"></app-smart-tools>
     <app-ai-desk [items]="inboxItems" [hidden]="tab !== 'tools'"></app-ai-desk>
     <app-booking [hidden]="tab !== 'booking'"></app-booking>
+    <app-automation [active]="tab === 'auto'" [items]="inboxItems" [hidden]="tab !== 'auto'"></app-automation>
     <app-his [active]="tab === 'hospital'" [hidden]="tab !== 'hospital'"></app-his>
     <app-hospital [items]="inboxItems" [hidden]="tab !== 'hospital'"></app-hospital>
 

@@ -18,6 +18,7 @@ import { ReplyComponent } from './reply.component';
 
 import { SmartToolsComponent } from './smart-tools.component';
 import { HisComponent } from './his.component';
+import { AutomationComponent } from './automation.component';
 import { AiDeskComponent } from './ai-desk.component';
 import { PendingResultsComponent } from './pending-results.component';
 
@@ -36,7 +37,8 @@ import { PendingResultsComponent } from './pending-results.component';
     SmartToolsComponent,
     PendingResultsComponent,
     AiDeskComponent,
-    HisComponent
+    HisComponent,
+    AutomationComponent
   ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.css']

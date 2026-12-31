@@ -13,7 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/records")
 public class HospitalRecordController {
     private static final Set<String> TYPES =
-            Set.of("patient", "queue", "prescription", "lab", "bed", "pharmacy", "bill");
+            Set.of("patient", "queue", "prescription", "lab", "bed", "pharmacy", "bill", "vitals", "dose", "sale");
 
     private final HospitalRecordRepository records;
 
