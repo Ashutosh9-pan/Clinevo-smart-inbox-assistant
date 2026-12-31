@@ -1615,6 +1615,7 @@
     <app-smart-tools [items]="inboxItems" [hidden]="tab !== 'tools'"></app-smart-tools>
     <app-ai-desk [items]="inboxItems" [hidden]="tab !== 'tools'"></app-ai-desk>
     <app-booking [hidden]="tab !== 'booking'"></app-booking>
+    <app-his [active]="tab === 'hospital'" [hidden]="tab !== 'hospital'"></app-his>
     <app-hospital [items]="inboxItems" [hidden]="tab !== 'hospital'"></app-hospital>
 
     <footer style="text-align:center;padding:24px;color:#475569;font-weight:600">Built by Ashutosh Panwar</footer>

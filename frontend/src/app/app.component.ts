@@ -17,6 +17,7 @@ import { BookingComponent } from './booking.component';
 import { ReplyComponent } from './reply.component';
 
 import { SmartToolsComponent } from './smart-tools.component';
+import { HisComponent } from './his.component';
 import { AiDeskComponent } from './ai-desk.component';
 import { PendingResultsComponent } from './pending-results.component';
 
@@ -34,7 +35,8 @@ import { PendingResultsComponent } from './pending-results.component';
     ReplyComponent,
     SmartToolsComponent,
     PendingResultsComponent,
-    AiDeskComponent
+    AiDeskComponent,
+    HisComponent
   ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.css']
