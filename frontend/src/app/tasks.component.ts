@@ -21,6 +21,7 @@ import { Component, Input, OnInit, inject, signal } from '@angular/core';
 
   <section class="card">
     <h3>Late: {{ count('late') }} · Due in 2 days: {{ count('soon') }} · Open: {{ count('open') }}</h3>
+    <p *ngIf="count('late')"><a [href]="lateMail()">📧 Email the late tasks list</a></p>
     <p *ngIf="!tasks().length">No tasks yet.</p>
     <div class="task" *ngFor="let t of tasks()" [ngClass]="state(t)">
       <span><b>{{ t.title }}</b><br>{{ t.assignee }} · due {{ t.dueDate }} <b *ngIf="state(t) === 'late'">LATE</b></span>
@@ -64,6 +65,11 @@ export class TasksComponent implements OnInit {
 
   count(kind: string) {
     return this.tasks().filter(t => kind === 'open' ? t.status !== 'DONE' : this.state(t) === kind).length;
+  }
+
+  lateMail() {
+    const lines = this.tasks().filter(t => this.state(t) === 'late').map(t => `- ${t.title} (${t.assignee}, due ${t.dueDate})`);
+    return `mailto:?subject=${encodeURIComponent('Late tasks')}&body=${encodeURIComponent(lines.join('\n'))}`;
   }
 
   add(title: HTMLInputElement, assignee: string, due: HTMLInputElement) {

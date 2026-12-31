@@ -64,6 +64,10 @@ Animated sign-in page with show/hide password. There are three roles:
 - **Duplicate hint:** flags items with exactly the same text.
 - **AI second opinion and chat:** Gemini checks the category and answers questions in English, Hindi or Hinglish.
 - **Pending report tracker:** finds lines saying a test result is awaited and creates a follow-up task.
+- **Safety case check:** shows whether patient, reporter, product and adverse event are present, and drafts a follow-up email.
+- **Review task:** an AI second opinion that disagrees is saved as a task.
+- **Late tasks:** opens an email draft listing them.
+- **Tests:** `cd frontend && npx ng test --watch=false --include=src/app/rules.spec.ts`
 - **Shift handover:** urgent cases, pending cases, awaited reports and open tasks on one printable sheet.
 - **Export:** CSV, or PDF through the browser print window.
 - **Hindi patient summary:** AI-written, to be checked by a doctor before sharing.

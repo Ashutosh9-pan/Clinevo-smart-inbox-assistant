@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, Input, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InboxItem } from './inbox.service';
+import { caseElements, seriousText } from './rules';
 import { pendingLines } from './pending-results.component';
 
 @Component({
@@ -53,6 +54,9 @@ import { pendingLines } from './pending-results.component';
         <small>#{{ i.id }} · {{ label(i.classification) }} · {{ reviewed(i) ? 'Reviewed' : 'Pending' }}
           <span *ngIf="urgent(i)"> · {{ daysLeft(i) < 0 ? 'Overdue by ' + -daysLeft(i) + ' days' : daysLeft(i) + ' days left' }}</span>
           <span *ngIf="duplicate(i)"> · ⚠️ Possible duplicate</span></small>
+        <div class="note" *ngIf="i.classification === 'SAFETY_REPORT'">
+          <span *ngFor="let e of elements(i)">{{ e.ok ? '✅' : '❌' }} {{ e.name }} &nbsp;</span>
+          <a *ngIf="missing(i)" [href]="followUp(i)">Draft follow-up email</a></div>
         <div *ngIf="opinions[i.id]" class="note">{{ opinions[i.id] }}</div>
       </div>
       <button type="button" class="btn ghost" (click)="check(i)">✨ Second opinion</button>
@@ -140,13 +144,7 @@ export class SmartToolsComponent {
   // Demo rule: serious wording that is not negated, with a 15 day review window.
   urgent(i: InboxItem) {
     if (i.classification !== 'SAFETY_REPORT' || this.reviewed(i)) return false;
-    const serious = /hospitali[sz]|\bdeath\b|\bdied\b|life.threatening|anaphyla|seizure|अस्पताल में भर्ती|मृत्यु|मौत|जानलेवा/i;
-    return this.text(i).split(/[.;,।\n]|\bbut\b/i).some(part => {
-      const hit = serious.exec(part);
-      // English negates before the word, Hindi after it.
-      return !!hit && !/\b(no|not|never|without|denied|denies)\b/i.test(part.slice(0, hit.index))
-        && !/नहीं/.test(part.slice(hit.index));
-    });
+    return seriousText(this.text(i));
   }
   daysLeft(i: InboxItem) {
     return 15 - Math.floor((Date.now() - new Date(i.createdAt).getTime()) / 86400000);
@@ -273,12 +271,37 @@ export class SmartToolsComponent {
     if (page) this.print(page, 'रिपोर्ट की जानकारी', [['सारांश', [this.hindi[i.id].text]]]);
   }
 
+  elements(i: InboxItem) { return caseElements(i.extractedFacts || ''); }
+  missing(i: InboxItem) { return this.elements(i).filter(e => !e.ok).map(e => e.name).join(', '); }
+  followUp(i: InboxItem) {
+    const body = `Hello,\n\nThank you for your report (reference #${i.id}). To process it we still need: ${this.missing(i)}.\n\nRegards,\nSafety team`;
+    return `mailto:?subject=${encodeURIComponent('More information needed: report #' + i.id)}&body=${encodeURIComponent(body)}`;
+  }
+
+  // Saves a disagreement as a task, so it is still there after a reload.
+  private flag(i: InboxItem, category: string) {
+    const url = this.api.replace('/assistant', '/tasks');
+    const title = `AI disagrees on #${i.id}: AI says ${this.label(category)}`;
+    const failed = () => { this.opinions[i.id] += ' (Could not save the review task.)'; this.cdr.markForCheck(); };
+    this.http.get<any[]>(url).subscribe({
+      next: tasks => {
+        if (tasks.some(t => t.title === title)) return;
+        this.http.post(url, { title, assignee: 'doctor', dueDate: new Date().toLocaleDateString('en-CA') })
+          .subscribe({ error: failed });
+      },
+      error: failed
+    });
+  }
+
   check(i: InboxItem) {
     this.opinions[i.id] = 'Checking…';
     const done = (t: string) => { this.opinions[i.id] = t; this.cdr.markForCheck(); };
     this.http.post<any>(this.api + '/second-opinion', { text: this.text(i) }).subscribe({
-      next: r => done(r.error || (r.category === i.classification
-        ? '✅ AI agrees: ' : '🚩 Human review: AI says ' + r.category + '. ') + r.reason),
+      next: r => {
+        done(r.error || (r.category === i.classification
+          ? '✅ AI agrees: ' : '🚩 Human review (task added): AI says ' + r.category + '. ') + r.reason);
+        if (!r.error && r.category && r.category !== i.classification) this.flag(i, r.category);
+      },
       error: () => done('Request failed.')
     });
   }
