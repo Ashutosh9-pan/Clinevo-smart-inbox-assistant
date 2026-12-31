@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, Input, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
 import { InboxItem } from './inbox.service';
 import { caseElements, seriousText } from './rules';
 import { pendingLines } from './pending-results.component';
@@ -17,6 +18,14 @@ import { pendingLines } from './pending-results.component';
     <div class="stat green"><b>{{ items.length - pending }}</b>Reviewed</div>
     <div class="stat pink"><b>{{ overridden }}</b>Overridden</div>
   </div>
+
+  <section class="card">
+    <h3>⚡ AI Auto-Triage</h3>
+    <p class="hint">AI checks up to 5 new pending cases and adds a task for each. A person still makes the decision.</p>
+    <button type="button" class="btn" (click)="triage()" [disabled]="triaging">{{ triaging ? 'Working…' : 'Run now' }}</button>
+    <label> <input type="checkbox" [checked]="auto" (change)="setAuto($event)"> Run automatically while the app is open</label>
+    <p class="note" *ngIf="triageNote">{{ triageNote }}</p>
+  </section>
 
   <section class="card">
     <h3>📋 Shift handover</h3>
@@ -269,6 +278,45 @@ export class SmartToolsComponent {
   printHindi(i: InboxItem) {
     const page = this.sheet();
     if (page) this.print(page, 'रिपोर्ट की जानकारी', [['सारांश', [this.hindi[i.id].text]]]);
+  }
+
+  triaging = false; triageNote = '';
+  auto = localStorage.getItem('autoTriage') === 'on';
+
+  ngOnChanges() { if (this.auto) this.triage(); }
+
+  setAuto(event: Event) {
+    this.auto = (event.target as HTMLInputElement).checked;
+    localStorage.setItem('autoTriage', this.auto ? 'on' : 'off');
+    if (this.auto) this.triage();
+  }
+
+  async triage() {
+    if (this.triaging || !this.items.length) return;
+    this.triaging = true; this.triageNote = '';
+    const url = this.api.replace('/assistant', '/tasks');
+    let added = 0;
+    try {
+      const tasks = await firstValueFrom(this.http.get<any[]>(url));
+      // A case that already has a triage task is skipped, so it is never done twice.
+      const todo = this.items.filter(i => !this.reviewed(i) && !tasks.some(t => t.title.startsWith(`Triage #${i.id}:`)))
+        .sort((a, b) => Number(this.urgent(b)) - Number(this.urgent(a))).slice(0, 5);
+      for (const i of todo) {
+        const r = await firstValueFrom(this.http.post<any>(this.api + '/second-opinion', { text: this.text(i) }));
+        if (r.error || !r.category) { this.triageNote = r.error || 'AI gave no answer.'; break; }
+        const differs = r.category !== i.classification;
+        const soon = differs || this.urgent(i);
+        const what = differs ? `check category, AI says ${this.label(r.category)}` : this.urgent(i) ? 'urgent review' : 'review';
+        const due = new Date(Date.now() + (soon ? 0 : 3 * 86400000)).toLocaleDateString('en-CA');
+        await firstValueFrom(this.http.post(url, { title: `Triage #${i.id}: ${what} - ${i.subject}`.slice(0, 200), assignee: 'doctor', dueDate: due }));
+        added++;
+      }
+    } catch {
+      this.triageNote = 'Triage stopped: request failed.';
+    }
+    this.triaging = false;
+    this.triageNote = `${added} task(s) added. ${this.triageNote}`;
+    this.cdr.detectChanges();
   }
 
   elements(i: InboxItem) { return caseElements(i.extractedFacts || ''); }
