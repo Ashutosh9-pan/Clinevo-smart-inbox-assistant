@@ -64,6 +64,7 @@ Animated sign-in page with show/hide password. There are three roles:
 - **Duplicate hint:** flags items with exactly the same text.
 - **AI second opinion and chat:** Gemini checks the category and answers questions in English, Hindi or Hinglish.
 - **Pending report tracker:** finds lines saying a test result is awaited and creates a follow-up task.
+- **AI desk:** drafts appointment bookings from mail, missing information emails, Hindi discharge instructions and task notes from voice or text. A person checks each draft.
 - **AI auto-triage:** checks new pending cases (up to 5 per run) and creates review tasks. Optional automatic mode works while the app is open.
 - **Safety case check:** shows whether patient, reporter, product and adverse event are present, and drafts a follow-up email.
 - **Review task:** an AI second opinion that disagrees is saved as a task.
@@ -164,5 +165,11 @@ I build full-stack and mobile apps that use AI to solve everyday problems.
 <div align="center">
 
 ⭐ If you like this project, give it a star.
+
+</div>
+
+<div align="center">
+
+**Built by Ashutosh Panwar**
 
 </div>

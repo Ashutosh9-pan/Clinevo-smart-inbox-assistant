@@ -17,6 +17,7 @@ import { BookingComponent } from './booking.component';
 import { ReplyComponent } from './reply.component';
 
 import { SmartToolsComponent } from './smart-tools.component';
+import { AiDeskComponent } from './ai-desk.component';
 import { PendingResultsComponent } from './pending-results.component';
 
 @Component({
@@ -32,7 +33,8 @@ import { PendingResultsComponent } from './pending-results.component';
     BookingComponent,
     ReplyComponent,
     SmartToolsComponent,
-    PendingResultsComponent
+    PendingResultsComponent,
+    AiDeskComponent
   ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.css']

@@ -1613,9 +1613,11 @@
     <app-tasks #tasksPanel [items]="inboxItems" [hidden]="tab !== 'tasks'"></app-tasks>
     <app-timeline [items]="inboxItems" [hidden]="tab !== 'timeline'"></app-timeline>
     <app-smart-tools [items]="inboxItems" [hidden]="tab !== 'tools'"></app-smart-tools>
+    <app-ai-desk [items]="inboxItems" [hidden]="tab !== 'tools'"></app-ai-desk>
     <app-booking [hidden]="tab !== 'booking'"></app-booking>
     <app-hospital [items]="inboxItems" [hidden]="tab !== 'hospital'"></app-hospital>
 
+    <footer style="text-align:center;padding:24px;color:#475569;font-weight:600">Built by Ashutosh Panwar</footer>
   </main>
 
 </div>
