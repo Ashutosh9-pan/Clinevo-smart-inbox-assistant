@@ -1,12 +1,28 @@
-# ✨ Clinevo Smart Inbox Assistant
+<div align="center">
 
-Healthcare shared-inbox prototype: read emails and PDFs, sort them, review them, and act on them.
+# 🏥 Clinevo — Smart Inbox Assistant
 
-**Stack:** Angular · Spring Boot · Python (Flask) · Tesseract OCR · Docker
+**Healthcare shared-inbox prototype that reads emails and PDFs, sorts them, and helps a team review and act on them.**
 
-🌐 **Live demo:** https://clinevo-smart-inbox-assistant-1.onrender.com/
+<p>
+<a href="https://clinevo-smart-inbox-assistant-1.onrender.com/"><img src="https://img.shields.io/badge/Live-Demo-0f766e?style=for-the-badge" alt="Live demo"></a>
+<img src="https://img.shields.io/badge/Angular-Frontend-dd0031?style=for-the-badge" alt="Angular">
+<img src="https://img.shields.io/badge/Spring_Boot-Backend-6db33f?style=for-the-badge" alt="Spring Boot">
+<img src="https://img.shields.io/badge/Python-Flask-3776ab?style=for-the-badge" alt="Python Flask">
+<img src="https://img.shields.io/badge/Tesseract-OCR-7c3aed?style=for-the-badge" alt="Tesseract OCR">
+<img src="https://img.shields.io/badge/Gemini-AI-f59e0b?style=for-the-badge" alt="Gemini">
+<img src="https://img.shields.io/badge/Docker-Deploy-2496ed?style=for-the-badge" alt="Docker">
+</p>
 
-> ⏳ Free server: the first load can take a minute or two. Sign-in is required. Use synthetic data only.
+</div>
+
+> ⚠️ Prototype for learning, tested with synthetic data. It is not a substitute for medical or regulatory judgement.
+
+## ✨ Overview
+
+Clinevo brings **PDF and email intake, category sorting, human review, follow-up tasks and appointment booking** into one dashboard. Gemini adds summaries, a second opinion and chat.
+
+> ⏳ Free server: the first load can take a minute or two. Sign-in is required.
 
 ## 🔐 Login
 
@@ -126,6 +142,22 @@ Never commit passwords or keys. If Brevo returns `unrecognised IP`, authorise th
 
 This is a prototype tested with synthetic data. It does not make clinical or regulatory decisions.
 
-## 👤 Author
+## 👨‍💻 About Me
 
-Ashutosh Panwar · [GitHub](https://github.com/Ashutosh9-pan)
+<div align="center">
+
+### Ashutosh Panwar
+
+I build full-stack and mobile apps that use AI to solve everyday problems.
+
+<a href="https://github.com/Ashutosh9-pan"><img src="https://img.shields.io/badge/GitHub-Ashutosh9--pan-181717?style=for-the-badge" alt="GitHub"></a>
+
+</div>
+
+**My other project:** 🏋️ [VitaFit — AI Fitness Tracker](https://github.com/Ashutosh9-pan/VitaFit-AI-Fitness-Tracker), an Android app built with Java and Firebase.
+
+<div align="center">
+
+⭐ If you like this project, give it a star.
+
+</div>
