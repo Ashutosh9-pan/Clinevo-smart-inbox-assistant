@@ -43,32 +43,57 @@ Animated sign-in page with show/hide password. There are three roles:
 - **Appointment booking:** one slot cannot be booked twice.
 - **Email reply:** sent after review through the Brevo API.
 - **AI summary and reply draft:** uses Gemini when a key is set.
+- **Search, filters and priority:** filter by text, category, status and date; serious pending safety reports are marked High with a 15-day counter.
+- **Analytics:** total, pending, reviewed, overridden and category counts.
+- **Duplicate hint:** flags items with exactly the same text.
+- **AI second opinion and chat:** Gemini checks the category and answers questions in English, Hindi or Hinglish.
+- **Pending report tracker:** finds lines saying a test result is awaited and creates a follow-up task.
+- **Shift handover:** urgent cases, pending cases, awaited reports and open tasks on one printable sheet.
+- **Export:** CSV, or PDF through the browser print window.
+- **Hindi patient summary:** AI-written, to be checked by a doctor before sharing.
 
 ### What is AI and what is not
 
-The category and extracted fields come from **keyword rules**, not a trained model. The card summary is assembled from those fields. Only **AI summary & reply draft** calls a language model (Gemini). Results can be incomplete or wrong, especially for Hindi documents, so a person must check them.
+The category and extracted fields come from **keyword rules**, not a trained model. The card summary is assembled from those fields. Gemini, a language model, is used only for the AI summary and reply draft, second opinion, chat and Hindi summary; these send document text to Google. Priority, pending report and duplicate checks are simple text rules. Results can be incomplete or wrong, especially for Hindi documents, so a person must check them.
 
 ## 📸 Screenshots
 
-These were taken before the current theme.
+All screenshots use synthetic data.
 
-### Dashboard
-![Dashboard](docs/screenshots/dashboard.png)
+### Inbox
+![Inbox](docs/screenshots/dashboard.png)
+
+### Safety review and reply
+![Safety review and reply](docs/screenshots/safety-review.png)
+![Safety review and reply](docs/screenshots/review-actions.png)
+
+### Smart Tools
+![Smart Tools](docs/screenshots/smart-tools.png)
+
+### Shift handover
+![Shift handover](docs/screenshots/shift-handover.png)
+
+### Pending reports and tasks
+![Pending reports and tasks](docs/screenshots/pending-reports.png)
+
+### Hospital tools
+![Hospital tools](docs/screenshots/hospital-tools.png)
+
+### Appointment booking
+![Appointment booking](docs/screenshots/booking.png)
+
+The screens below are from an earlier theme.
 
 ### Batch processing
-![Batch input](docs/screenshots/batch-processing-input.png)
-![Batch result](docs/screenshots/batch-processing-result.png)
-
-### Safety review
-![Safety review](docs/screenshots/safety-review-top.png)
-![Safety review details](docs/screenshots/safety-review-details.png)
+![Batch processing](docs/screenshots/batch-processing-input.png)
+![Batch processing](docs/screenshots/batch-processing-result.png)
 
 ### Audit log
 ![Audit log](docs/screenshots/reviewer-audit.png)
 
 ### Literature screening
-![Screening overview](docs/screenshots/literature-screening-overview.png)
-![Screening cases](docs/screenshots/literature-screening-cases.png)
+![Literature screening](docs/screenshots/literature-screening-overview.png)
+![Literature screening](docs/screenshots/literature-screening-cases.png)
 
 ## 🏗 Architecture
 
@@ -92,7 +117,7 @@ Open http://localhost:8080 and sign in as `admin`.
 | `ADMIN_PASSWORD`, `DOCTOR_PASSWORD`, `RECEPTION_PASSWORD` | Logins (a role works only if its password is set) |
 | `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | PostgreSQL (H2 is used if not set) |
 | `BREVO_API_KEY`, `MAIL_FROM` | Email replies (the sender must be verified in Brevo) |
-| `GEMINI_API_KEY` | AI summary and reply draft |
+| `GEMINI_API_KEY` | AI summary, reply draft, second opinion, chat, Hindi summary |
 | `MAIL_IMAP_USERNAME`, `MAIL_IMAP_PASSWORD` | Mailbox intake |
 
 Never commit passwords or keys. If Brevo returns `unrecognised IP`, authorise the server IP in Brevo security settings.
