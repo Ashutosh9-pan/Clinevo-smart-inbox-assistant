@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, Input, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InboxItem } from './inbox.service';
+import { pendingLines } from './pending-results.component';
 
 @Component({
   selector: 'app-smart-tools',
@@ -15,6 +16,13 @@ import { InboxItem } from './inbox.service';
     <div class="stat green"><b>{{ items.length - pending }}</b>Reviewed</div>
     <div class="stat pink"><b>{{ overridden }}</b>Overridden</div>
   </div>
+
+  <section class="card">
+    <h3>📋 Shift handover</h3>
+    <p class="hint">Urgent cases, pending cases, awaited reports and open tasks on one sheet.</p>
+    <button type="button" class="btn" (click)="handover()">Print / Save handover</button>
+    <p class="note" *ngIf="printError">{{ printError }}</p>
+  </section>
 
   <section class="card">
     <h3>📊 Category overview</h3>
@@ -33,7 +41,10 @@ import { InboxItem } from './inbox.service';
         <option *ngFor="let c of categories" [value]="c">{{ label(c) }}</option></select>
       <select [(ngModel)]="status" (ngModelChange)="refresh()"><option value="">All status</option>
         <option value="pending">Pending</option><option value="reviewed">Reviewed</option></select>
+      <label>From <input type="date" [(ngModel)]="from" (ngModelChange)="refresh()"></label>
+      <label>To <input type="date" [(ngModel)]="to" (ngModelChange)="refresh()"></label>
       <button type="button" class="btn" (click)="exportCsv()">⬇ Export CSV</button>
+      <button type="button" class="btn" (click)="exportPdf()">⬇ Export PDF</button>
     </div>
     <p *ngIf="!filtered.length">No matching items.</p>
     <div class="item" *ngFor="let i of filtered">
@@ -45,6 +56,12 @@ import { InboxItem } from './inbox.service';
         <div *ngIf="opinions[i.id]" class="note">{{ opinions[i.id] }}</div>
       </div>
       <button type="button" class="btn ghost" (click)="check(i)">✨ Second opinion</button>
+      <button type="button" class="btn ghost" (click)="explain(i)">🗣️ हिंदी summary</button>
+      <div class="hindi" *ngIf="hindi[i.id] as h">
+        <p>{{ h.text }}</p>
+        <ng-container *ngIf="h.ok"><small>AI ka likha hua hai. Patient ko dene se pehle doctor check kare.</small>
+          <button type="button" class="btn ghost" (click)="printHindi(i)">Print</button></ng-container>
+      </div>
     </div>
   </section>
 
@@ -85,6 +102,7 @@ import { InboxItem } from './inbox.service';
     .High{background:#fee2e2;color:#b91c1c}.Medium{background:#fef3c7;color:#92400e}.Low{background:#dcfce7;color:#166534}
     .window{max-height:340px;overflow-y:auto;padding:12px;border-radius:14px;background:#f1f5f9}
     .msg{white-space:pre-wrap;width:fit-content;max-width:85%;padding:10px 14px;border-radius:14px;background:#fff;margin:8px 0}
+    .hindi{flex-basis:100%;white-space:pre-wrap;padding:10px;border-radius:10px;background:#f5f3ff}
     .me{margin-left:auto;background:#4f46e5;color:#fff}.hint{color:#64748b}
     .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
     .chips button{border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:20px;padding:7px 14px;cursor:pointer}
@@ -104,6 +122,8 @@ export class SmartToolsComponent {
   private api = (location.port === '4200' ? 'http://localhost:8080' : '') + '/api/assistant';
 
   categories = ['SAFETY_REPORT', 'QUALITY_COMPLAINT', 'INFO_REQUEST', 'NOT_RELEVANT'];
+  from = ''; to = ''; printError = '';
+  hindi: Record<number, { text: string; ok?: boolean }> = {};
   query = ''; category = ''; status = ''; question = ''; busy = false;
   opinions: Record<number, string> = {};
   chat: { role: string; text: string; failed?: boolean }[] = [];
@@ -138,6 +158,8 @@ export class SmartToolsComponent {
   get filtered() {
     const q = this.query.toLowerCase();
     return this.items.filter(i =>
+      (!this.from || (i.createdAt || '').slice(0, 10) >= this.from) &&
+      (!this.to || (i.createdAt || '').slice(0, 10) <= this.to) &&
       (!this.category || i.classification === this.category) &&
       (!this.status || this.reviewed(i) === (this.status === 'reviewed')) &&
       [i.subject, i.sender, this.text(i), i.extractedFacts].join(' ').toLowerCase().includes(q))
@@ -152,6 +174,75 @@ export class SmartToolsComponent {
     const link = document.createElement('a');
     link.href = url; link.download = 'inbox.csv'; link.click();
     URL.revokeObjectURL(url);
+  }
+
+  // Opens a plain page and the print dialog, where "Save as PDF" can be chosen.
+  private sheet() {
+    const page = window.open('', '_blank');
+    this.printError = page ? '' : 'Allow pop-ups for this site, then try again.';
+    return page;
+  }
+
+  private print(page: Window, title: string, sections: [string, string[]][]) {
+    const add = (tag: string, text: string) => {
+      const el = page.document.createElement(tag);
+      el.textContent = text; // textContent keeps document text from running as HTML
+      page.document.body.appendChild(el);
+    };
+    page.document.title = title;
+    page.document.body.style.cssText = 'font-family:sans-serif;white-space:pre-wrap;line-height:1.5';
+    add('h2', title);
+    add('p', 'Printed: ' + new Date().toLocaleString());
+    for (const [heading, lines] of sections) {
+      add('h3', `${heading} (${lines.length})`);
+      (lines.length ? lines : ['None']).forEach(line => add('p', line));
+    }
+    page.focus();
+    page.print();
+  }
+
+  private line(i: InboxItem) {
+    return `#${i.id} ${i.subject} | ${this.label(i.classification)} | ${this.reviewed(i) ? 'Reviewed' : 'Pending'} | ${(i.createdAt || '').slice(0, 10)}`;
+  }
+
+  exportPdf() {
+    const page = this.sheet();
+    if (page) this.print(page, 'Inbox report', [['Cases', this.filtered.map(i => this.line(i))]]);
+  }
+
+  handover() {
+    const page = this.sheet();
+    if (!page) return;
+    const pending = this.items.filter(i => !this.reviewed(i));
+    const awaited = this.items.flatMap(i => pendingLines(this.text(i)).map(l => `#${i.id} ${i.subject}: ${l}`));
+    const make = (tasks: string[]) => this.print(page, 'Shift handover', [
+      ['Urgent cases', pending.filter(i => this.urgent(i)).map(i => this.line(i))],
+      ['Other pending cases', pending.filter(i => !this.urgent(i)).map(i => this.line(i))],
+      ['Reports mentioned as awaited', awaited],
+      ['Open tasks', tasks]
+    ]);
+    const today = new Date().toLocaleDateString('en-CA');
+    this.http.get<any[]>(this.api.replace('/assistant', '/tasks')).subscribe({
+      next: list => make(list.filter(t => t.status !== 'DONE').sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+        .map(t => `${t.dueDate < today ? 'LATE: ' : ''}${t.title} | ${t.assignee} | due ${t.dueDate}`)),
+      error: () => make(['Could not load tasks. Check the Tasks tab.'])
+    });
+  }
+
+  explain(i: InboxItem) {
+    this.hindi[i.id] = { text: 'Likh raha hoon…' };
+    const done = (text: string, ok = false) => { this.hindi[i.id] = { text, ok }; this.cdr.detectChanges(); };
+    const ask = 'इस रिपोर्ट को मरीज़ के लिए आसान हिंदी (देवनागरी) में 5-6 छोटी पंक्तियों में समझाइए। ' +
+      'सिर्फ़ रिपोर्ट में लिखी बातें बताइए। नई सलाह, दवा या निदान मत जोड़िए।';
+    this.http.post<any>(this.api + '/chat', { messages: [{ role: 'user', text: ask }], context: this.text(i).slice(0, 8000) }).subscribe({
+      next: r => done(r.reply || r.error, !!r.reply),
+      error: () => done('Request failed.')
+    });
+  }
+
+  printHindi(i: InboxItem) {
+    const page = this.sheet();
+    if (page) this.print(page, 'रिपोर्ट की जानकारी', [['सारांश', [this.hindi[i.id].text]]]);
   }
 
   check(i: InboxItem) {

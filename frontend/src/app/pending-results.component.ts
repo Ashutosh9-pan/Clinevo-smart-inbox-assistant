@@ -6,6 +6,11 @@ const TEST = /report|result|culture|biopsy|histopath|test|scan|\bMRI\b|\bCT\b|x-
 const WAITING = /pending|awaited|awaiting|not yet (available|received)|to follow|लंबित|बाकी/i;
 const NONE = /\b(no|nothing)\b[^.]*\bpending\b|pending:\s*(none|nil)|(लंबित|बाकी) नहीं/i;
 
+export function pendingLines(text: string): string[] {
+  return (text || '').split(/(?<=[.!?।])\s+|\n/).map(l => l.trim())
+    .filter(l => TEST.test(l) && WAITING.test(l) && !NONE.test(l));
+}
+
 @Component({
   selector: 'app-pending-results',
   standalone: true,
@@ -48,9 +53,7 @@ export class PendingResultsComponent implements OnChanges {
   private scan(titles: string[]) {
     this.found.set(this.items.flatMap(i => {
       const name = i.attachmentName || i.subject;
-      const lines: string[] = (i.extractedText || i.body || '').split(/(?<=[.!?।])\s+|\n/);
-      return lines.map(l => l.trim())
-        .filter(l => TEST.test(l) && WAITING.test(l) && !NONE.test(l))
+      return pendingLines(i.extractedText || i.body)
         .map(line => {
           const title = `Pending report #${i.id}: ${line}`.slice(0, 200);
           return { name, line, title, tracked: titles.includes(title) };
