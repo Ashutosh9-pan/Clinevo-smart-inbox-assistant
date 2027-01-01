@@ -117,6 +117,20 @@ export class HisComponent implements OnChanges {
     }
   }
 
+  // Saving a prescription closes that patient's "With doctor" token.
+  private async finishToken(patient: string) {
+    try {
+      const url = `${this.base}/records/queue`;
+      for (const r of await firstValueFrom(this.http.get<any[]>(url))) {
+        const d = JSON.parse(r.data);
+        if (d.patient === patient && d.status === 'With doctor')
+          await firstValueFrom(this.http.put(`${url}/${r.id}`, { data: JSON.stringify({ ...d, status: 'Done' }) }));
+      }
+    } catch {
+      alert('Prescription saved, but the token was not updated. Mark it Done in OPD queue.');
+    }
+  }
+
   async add(form: HTMLFormElement) {
     const m = this.current();
     const d: any = Object.fromEntries(new FormData(form));
@@ -128,6 +142,7 @@ export class HisComponent implements OnChanges {
     try {
       await firstValueFrom(this.http.post(`${this.base}/records/${m.type}`, { data: JSON.stringify(d) }));
       form.reset();
+      if (m.type === 'prescription') await this.finishToken(d.patient);
       await this.open(m);
     } catch {
       this.message.set('Could not save.');

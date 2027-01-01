@@ -78,7 +78,7 @@ import { firstValueFrom } from 'rxjs';
 
     <div *ngIf="view === 8" class="screen" #screen>
       <button type="button" (click)="screen.requestFullscreen()">Full screen</button>
-      <h2>Abhi token</h2><div class="big" *ngFor="let r of queue('With doctor')">{{ r.id }} · {{ r.d.doctor }}</div>
+      <h2>Abhi token</h2><p *ngIf="!queue('With doctor').length">Abhi koi token nahi</p><div class="big" *ngFor="let r of queue('With doctor')">{{ r.id }} · {{ r.d.doctor }}</div>
       <h3>Agle</h3><p>{{ nextTokens() }}</p>
     </div>
   </section>`,
@@ -214,6 +214,10 @@ export class AutomationComponent implements OnChanges, OnDestroy {
     if (!this.need() || !this.medicines.trim()) return;
     this.done(async () => {
       await this.save('prescription', { patient: this.pid, doctor: '', diagnosis: this.diagnosis, medicines: this.medicines });
+      for (const r of (await firstValueFrom(this.http.get<any[]>(this.api + '/records/queue')))) {
+        const d = JSON.parse(r.data);
+        if (d.patient === this.pid && d.status === 'With doctor') await this.save('queue', { ...d, status: 'Done' }, r.id);
+      }
       this.speech = this.diagnosis = this.medicines = '';
     });
   }
