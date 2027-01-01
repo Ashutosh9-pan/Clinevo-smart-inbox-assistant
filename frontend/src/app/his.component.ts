@@ -66,7 +66,7 @@ export function warning(type: string, d: any): string {
     </form>
     <p class="warn" *ngIf="message()">{{ message() }}</p>
     <div class="item" *ngFor="let r of rows()">
-      <b>{{ current().type === 'patient' ? 'P-' + r.id : '#' + r.id }}</b>
+      <b *ngIf="current().type === 'patient'">P-{{ r.id }}</b><b *ngIf="current().type === 'queue'">Token {{ r.id }}</b>
       <span *ngFor="let f of current().fields"><ng-container *ngIf="r.d[f[0]]">{{ f[1] }}: {{ r.d[f[0]] }}</ng-container></span>
       <span class="warn" *ngIf="warn(r)">⚠️ {{ warn(r) }}</span>
       <div class="row">

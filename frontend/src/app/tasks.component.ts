@@ -24,7 +24,7 @@ import { Component, Input, OnInit, inject, signal } from '@angular/core';
     <p *ngIf="count('late')"><a [href]="lateMail()">📧 Email the late tasks list</a></p>
     <p *ngIf="!tasks().length">No tasks yet.</p>
     <div class="task" *ngFor="let t of tasks()" [ngClass]="state(t)">
-      <span><b>{{ t.title }}</b><br>{{ t.assignee }} · due {{ t.dueDate }} <b *ngIf="state(t) === 'late'">LATE</b></span>
+      <span><b>{{ clean(t.title) }}</b><br>{{ t.assignee }} · due {{ t.dueDate }} <b *ngIf="state(t) === 'late'">LATE</b></span>
       <select #s (change)="setStatus(t, s.value)">
         <option value="PENDING" [selected]="t.status === 'PENDING'">Pending</option>
         <option value="IN_PROGRESS" [selected]="t.status === 'IN_PROGRESS'">In progress</option>
@@ -42,6 +42,7 @@ import { Component, Input, OnInit, inject, signal } from '@angular/core';
   .task span{flex:1}.late{background:#fef2f2;color:#b91c1c}.soon{background:#fffbeb}.done{opacity:.55}.bad{color:#b91c1c}`]
 })
 export class TasksComponent implements OnInit {
+  clean(title: string) { return title.replace(/ #\d+/g, ''); }
   @Input() items: any[] = [];
   private http = inject(HttpClient);
   private url = (location.port === '4200' ? 'http://localhost:8080' : '') + '/api/tasks';

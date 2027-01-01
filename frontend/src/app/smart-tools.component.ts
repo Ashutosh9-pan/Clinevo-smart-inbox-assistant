@@ -60,7 +60,7 @@ import { pendingLines } from './pending-results.component';
     <div class="item" *ngFor="let i of filtered">
       <span class="pill {{ priority(i) }}">{{ priority(i) }}</span>
       <div class="grow"><strong>{{ i.subject }}</strong>
-        <small>#{{ i.id }} · {{ label(i.classification) }} · {{ reviewed(i) ? 'Reviewed' : 'Pending' }}
+        <small>{{ label(i.classification) }} · {{ reviewed(i) ? 'Reviewed' : 'Pending' }}
           <span *ngIf="urgent(i)"> · {{ daysLeft(i) < 0 ? 'Overdue by ' + -daysLeft(i) + ' days' : daysLeft(i) + ' days left' }}</span>
           <span *ngIf="duplicate(i)"> · ⚠️ Possible duplicate</span></small>
         <div class="note" *ngIf="i.classification === 'SAFETY_REPORT'">

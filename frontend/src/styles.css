@@ -202,3 +202,40 @@ html body app-root .audit-action { display: inline-block; padding: 4px 10px; bor
 
 ::-webkit-scrollbar { width: 11px; }
 ::-webkit-scrollbar-thumb { border: 2px solid #eef2ff; border-radius: 99px; background: linear-gradient(#4f46e5, #0ea5e9); }
+
+/* ===== Aurora theme ===== */
+@keyframes bgMove{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes riseIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes shine{from{left:-60%}to{left:130%}}
+html body{background:linear-gradient(-45deg,#eef2ff,#fdf2f8,#ecfeff,#f5f3ff)!important;background-size:400% 400%!important;animation:bgMove 18s ease infinite;color:#1e1b4b}
+html body app-root .topbar{background:linear-gradient(100deg,#312e81,#7c3aed,#db2777,#7c3aed)!important;background-size:300% 100%!important;animation:bgMove 12s ease infinite;box-shadow:0 10px 30px #4c1d9540!important}
+html body app-root .tabs{background:#ffffffd9!important;backdrop-filter:blur(14px);border:1px solid #fff!important;border-radius:22px!important;box-shadow:0 14px 34px #4c1d9522!important}
+html body app-root .tabs button{color:#4c1d95!important;background:transparent!important;box-shadow:none!important}
+html body app-root .tabs button:hover{background:#ede9fe!important;color:#4c1d95!important}
+html body app-root .tabs button.active{background:linear-gradient(135deg,#7c3aed,#db2777)!important;color:#fff!important;box-shadow:0 8px 20px #db277755!important}
+html body app-root main section,html body app-root main .card{border-radius:22px!important;border:1px solid #ede9fe!important;box-shadow:0 12px 34px #4c1d951a!important;animation:riseIn .55s ease both;transition:box-shadow .25s}
+html body app-root main section:hover,html body app-root main .card:hover{box-shadow:0 18px 44px #7c3aed33!important}
+html body app-root main button:not(.tabs button){position:relative;overflow:hidden;border:0;border-radius:999px!important;background:linear-gradient(135deg,#7c3aed,#db2777)!important;color:#fff!important;box-shadow:0 6px 16px #7c3aed40!important;transition:transform .18s,box-shadow .18s,filter .18s!important}
+html body app-root main button:not(.tabs button):hover{transform:translateY(-3px);filter:brightness(1.1);box-shadow:0 12px 24px #db277755!important}
+html body app-root main button:active{transform:scale(.96)!important}
+html body app-root main button:not(.tabs button)::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,#ffffff66,transparent);transform:skewX(-20deg);pointer-events:none}
+html body app-root main button:hover::after{animation:shine .7s}
+html body app-root main input:not([type=checkbox]):not([type=radio]),html body app-root main select,html body app-root main textarea{border:1.5px solid #ddd6fe!important;border-radius:14px!important;background:#fff!important;color:#1e1b4b!important;transition:border-color .2s,box-shadow .2s}
+html body app-root main input:focus,html body app-root main select:focus,html body app-root main textarea:focus{border-color:#7c3aed!important;box-shadow:0 0 0 4px #7c3aed26!important;outline:0}
+html body app-root main input[type=checkbox]{flex:none!important;min-width:0!important;width:18px;height:18px;accent-color:#7c3aed}
+
+/* sub tabs in Hospital Tools and Automation */
+html body app-root app-his .row button.off,html body app-root app-automation .row button.off{background:#f5f3ff!important;color:#5b21b6!important;box-shadow:inset 0 0 0 1.5px #ddd6fe!important}
+html body app-root app-automation .card>.row:first-child{padding:10px;border-radius:18px;background:#faf5ff}
+html body app-root app-automation .card>div:not(.row):not(.screen){animation:riseIn .4s ease both;padding:16px;margin-top:10px;border-radius:18px;background:linear-gradient(135deg,#faf5ff,#fdf2f8);border:1px solid #ede9fe}
+html body app-root app-automation .item,html body app-root app-his .item,html body app-root app-smart-tools .item{background:#fff;border-left:5px solid #7c3aed!important;border-radius:14px;transition:transform .2s}
+html body app-root app-automation .item:hover,html body app-root app-smart-tools .item:hover{transform:translateX(6px)}
+html body app-root app-automation .screen{background:linear-gradient(-45deg,#312e81,#7c3aed,#be185d,#312e81)!important;background-size:300% 300%!important;animation:bgMove 10s ease infinite;color:#fff}
+html body app-root app-automation .screen h2,html body app-root app-automation .screen h3{color:#fff}
+
+/* search and priority layout */
+html body app-root app-smart-tools .tools{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:center}
+html body app-root app-smart-tools .tools input,html body app-root app-smart-tools .tools select{width:100%;min-width:0!important;box-sizing:border-box}
+html body app-root app-smart-tools .tools label{display:flex;align-items:center;gap:8px}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
